@@ -1,3 +1,4 @@
+import { AboutOpening } from "./laes-public-editorial.mjs";
 import {AboutTeams as LaesAboutTeams} from "./laes-about-teams-20261117.mjs";
 import { r as supabase } from "./backend-mB6vbMUi.mjs";
 import { p as require_jsx_runtime } from "../_libs/@radix-ui/react-avatar+[...].mjs";
@@ -16,76 +17,8 @@ function About() {
 			return data;
 		}
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "relative isolate overflow-hidden bg-black text-white",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: "/images/about/alfenas-panorama.jpg",
-					alt: "Panorama de Alfenas ao entardecer, visto a partir do aeroporto",
-					className: "absolute inset-0 -z-20 h-full w-full object-cover object-[center_62%]"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/45 to-black/10" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mx-auto max-w-7xl px-6 pb-12 pt-20 sm:px-10 lg:pb-16 lg:pt-28",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "mb-8 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#E08821]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { size: 16 }), " Alfenas · Sul de Minas · Nosso lugar"]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
-							className: "max-w-4xl font-display text-6xl font-bold uppercase leading-[0.95] tracking-tight sm:text-8xl lg:text-[112px]",
-							children: [
-								"Alfenas",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-								"também ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[#E08821]",
-									children: "joga."
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-8 max-w-xl text-lg leading-relaxed text-white/80",
-							children: "O próximo companheiro de equipe pode estar no seu bairro, na faculdade ou do outro lado da cidade. A LAES existe para fazer esse encontro acontecer."
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-							href: "#nossas-raizes",
-							className: "mt-9 inline-flex items-center gap-5 border-b border-[#E08821] pb-3 text-sm font-bold",
-							children: ["Conheça a nossa história ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-16 flex flex-wrap items-end justify-between gap-6 border-t border-white/20 pt-6",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs uppercase tracking-[0.2em]",
-								children: "Liga Alfenense de E-Sports"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "max-w-sm text-[10px] text-white/55",
-								children: [
-									"Foto: ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-										className: "underline",
-										href: "https://commons.wikimedia.org/wiki/File:Alfenas_vista_a_partir_do_aeroporto._-_panoramio.jpg",
-										target: "_blank",
-										rel: "noreferrer",
-										children: "JP Negri / Wikimedia Commons"
-									}),
-									" · ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-										className: "underline",
-										href: "https://creativecommons.org/licenses/by-sa/3.0/",
-										target: "_blank",
-										rel: "noreferrer",
-										children: "CC BY-SA 3.0"
-									}),
-									" · enquadramento e sobreposição visual."
-								]
-							})]
-						})
-					]
-				})
-			]
-		}),
+	return (0, import_jsx_runtime.jsxs)("div", { className: "lpx-view lpx-about", children: [
+		(0, import_jsx_runtime.jsx)(AboutOpening, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 			id: "nossas-raizes",
 			className: "bg-[#ECEADB] px-6 py-20 sm:px-10 lg:py-28",

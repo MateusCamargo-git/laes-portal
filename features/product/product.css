@@ -1,0 +1,342 @@
+.laes-product-page, .laes-auth-layout {
+  --product-shell: #17130f;
+  --product-line: var(--laes-rule, #cdc8b6);
+  --product-canvas: var(--laes-canvas, #f7f6ee);
+  --product-paper: var(--laes-paper, #eceadb);
+  --product-ink: var(--laes-black, #000);
+  --product-muted: #514a3c;
+  --product-oxblood: var(--laes-red-deep, #8d1e1d);
+  --product-signal: var(--laes-orange, #e08821);
+  --product-display: var(--laes-display, "Chakra Petch", sans-serif);
+  --product-column-gap: clamp(20px, 3vw, 44px);
+  --product-shell-inset: clamp(16px, 3vw, 40px);
+  --product-motion: var(--laes-fast, 160ms);
+  background-color: var(--product-canvas);
+  color: var(--product-ink);
+}
+
+.laes-product-page :focus-visible, .laes-auth-layout :focus-visible {
+  outline: 2px solid var(--product-oxblood);
+  outline-offset: 3px;
+}
+.laes-product-page .laes-product-kicker, .laes-auth-layout .laes-product-kicker {
+  color: var(--product-oxblood);
+  font: 700 12px/1.3 var(--product-display);
+  letter-spacing: .09em;
+}
+.laes-product-kicker span { padding-inline: .4em; }
+.laes-product-link, .laes-athlete-admin-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  color: var(--product-oxblood);
+  font: 700 15px/1.3 var(--product-display);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.laes-product-link svg, .laes-athlete-admin-link svg, .laes-admin-task-list svg, .laes-athlete-status svg {
+  flex: none;
+  transition: transform var(--product-motion) var(--laes-ease, ease-out);
+}
+@media (hover: hover) {
+  .laes-product-link:hover svg, .laes-athlete-admin-link:hover svg, .laes-admin-task-list a:hover svg,
+  .laes-athlete-status button:hover svg { transform: translateX(3px); }
+}
+.laes-product-page :is(h1, h2, h3) { text-wrap: balance; }
+
+.laes-athlete-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 208px) minmax(0, 1fr);
+  gap: var(--product-column-gap);
+  width: min(1320px, 100% - 2 * var(--product-shell-inset));
+  margin-inline: auto;
+  padding-block: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+.laes-athlete-masthead {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
+  padding-block: 8px 24px;
+  border-bottom: 1px solid var(--product-line);
+}
+.laes-athlete-masthead h1, .laes-admin-page .laes-admin-masthead h1 {
+  margin-block: 10px 7px;
+  font: 700 clamp(36px, 5vw, 68px)/.98 var(--product-display);
+  letter-spacing: -.055em;
+}
+.laes-athlete-masthead p:last-child, .laes-admin-page .laes-admin-masthead > p:last-child:not(.laes-product-kicker) {
+  color: var(--product-muted);
+  max-width: 56ch;
+}
+.laes-athlete-identity {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex: 0 1 240px;
+  justify-content: end;
+  font: 700 15px/1.2 var(--product-display);
+  overflow-wrap: anywhere;
+}
+.laes-athlete-rail, .laes-admin-page .lt-admin-nav {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 12px;
+  background-color: var(--product-shell);
+  color: var(--product-paper);
+  border: 0;
+  border-radius: 0;
+}
+.laes-athlete-rail { position: sticky; top: calc(var(--laes-header-height, 72px) + 16px); }
+.laes-product-rail-label, .laes-admin-nav-group p {
+  color: #eeb77c;
+  font: 700 12px/1.25 var(--product-display);
+  padding: 6px 9px;
+  letter-spacing: .035em;
+}
+.laes-athlete-tabs {
+  display: grid;
+  height: auto;
+  width: 100%;
+  padding: 0;
+  gap: 1px;
+  background: transparent;
+  border-radius: 0;
+}
+.laes-athlete-tabs .laes-athlete-tab, .laes-admin-page .lt-admin-nav a {
+  display: flex;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 10px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: var(--product-paper);
+  border: 0;
+  border-radius: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 700 14px/1.2 var(--product-display);
+  text-align: start;
+  box-shadow: none;
+  transition: background-color var(--product-motion);
+}
+.laes-athlete-tabs .laes-athlete-tab:hover, .laes-admin-page .lt-admin-nav a:hover { background: #362a21; }
+.laes-athlete-tabs .laes-athlete-tab[data-state=active], .laes-admin-page .lt-admin-nav a[aria-current=page] {
+  background: var(--product-oxblood);
+  color: var(--laes-white, #fff);
+  box-shadow: inset 3px 0 0 var(--product-signal);
+}
+.laes-athlete-tab-count {
+  color: #f5c899;
+  font-variant-numeric: tabular-nums;
+}
+.laes-athlete-admin-link { color: var(--product-paper); border-top: 1px solid #514336; padding-inline: 9px; margin-top: 9px; }
+.laes-product-page :is(.laes-athlete-rail, .lt-admin-nav) :is(button, a):focus-visible {
+  outline-color: #ffc774;
+  outline-offset: -3px;
+}
+.laes-athlete-workbench { min-width: 0; }
+.laes-athlete-workbench [role=tabpanel]:focus-visible { outline-offset: 4px; }
+.laes-athlete-workbench [role=tabpanel]:not([data-state=inactive]):not(:empty) {
+  margin-top: 0;
+  border-radius: 0;
+}
+.laes-athlete-workbench [role=tabpanel]:is([class*="bg-white"], [class*="border"]) {
+  border-inline: 0;
+  border-block-color: var(--product-line);
+  background: transparent;
+  padding-inline: 0;
+}
+.laes-athlete-overview { display: grid; gap: clamp(18px, 3vw, 34px); }
+.laes-athlete-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: clamp(18px, 4vw, 38px);
+  background: var(--product-paper);
+  border-top: 3px solid var(--product-oxblood);
+}
+.laes-athlete-next h2 { font: 700 clamp(27px, 3.7vw, 46px)/1.04 var(--product-display); letter-spacing: -.04em; margin-block: 10px; }
+.laes-athlete-next p:last-child { max-width: 46ch; color: var(--product-muted); }
+.laes-athlete-status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--product-line); }
+.laes-athlete-status button {
+  min-width: 0;
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 6px;
+  padding: 10px clamp(6px, 2vw, 18px);
+  align-items: end;
+  text-align: left;
+  transition: background-color var(--product-motion);
+}
+.laes-athlete-status button + button { border-inline-start: 1px solid var(--product-line); }
+.laes-athlete-status button:hover { background: var(--product-paper); }
+.laes-athlete-status span { grid-column: 1 / -1; font-size: 12px; color: var(--product-muted); }
+.laes-athlete-status strong { font: 700 clamp(24px, 4vw, 36px)/1 var(--product-display); color: var(--product-oxblood); font-variant-numeric: tabular-nums; }
+.laes-athlete-status svg { align-self: center; color: var(--product-oxblood); }
+.laes-athlete-desk, .laes-admin-overview { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--product-column-gap); }
+.laes-athlete-section-head, .laes-admin-overview h2 { border-top: 1px solid var(--product-line); padding-top: 12px; }
+.laes-athlete-section-head h2, .laes-admin-overview h2 { font: 700 24px/1.08 var(--product-display); letter-spacing: -.035em; }
+.laes-athlete-notices article, .laes-athlete-membership { border-bottom: 1px solid var(--product-line); padding-block: 12px; overflow-wrap: anywhere; }
+.laes-athlete-notices article h3, .laes-athlete-membership h3 { font-weight: 700; }
+.laes-athlete-notices time, .laes-athlete-notices article p, .laes-athlete-membership p, .laes-athlete-empty { color: var(--product-muted); font-size: 14px; }
+.laes-athlete-notices article p { margin-top: 3px; }
+.laes-athlete-empty { padding-block: 10px; }
+.laes-athlete-membership { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.laes-admin-page .lt-admin-layout, .laes-manager-workbench {
+  width: min(1320px, 100% - 2 * var(--product-shell-inset));
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 64px) 0;
+}
+.laes-admin-page .lt-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 208px) minmax(0, 1fr);
+  gap: var(--product-column-gap);
+}
+.laes-admin-page .lt-admin-nav { gap: 12px; }
+.laes-admin-nav-group + .laes-admin-nav-group { border-top: 1px solid #514336; padding-top: 6px; }
+.laes-admin-page .laes-admin-masthead {
+  border-bottom: 1px solid var(--product-line);
+  padding-block: 4px 24px;
+  margin-bottom: clamp(18px, 3vw, 32px);
+}
+.laes-admin-page .laes-admin-masthead h1 { scroll-margin-top: calc(var(--laes-header-height, 72px) + 12px); }
+.laes-admin-page :is(.lt-panel, .lt-admin-workspace, .lt-request, .lt-form) { min-width: 0; }
+.laes-admin-page :is(.lt-panel, .lt-request), .laes-athlete-workbench :is(.lt-panel, .lt-request) {
+  border-radius: 0;
+  box-shadow: none;
+}
+.laes-admin-page .lt-panel { border-color: var(--product-line); }
+.laes-admin-page .lt-panel h2, .laes-admin-page .lt-panel h3 { font-family: var(--product-display); }
+.laes-tournament-editor form[hidden] { display: none; }
+.laes-tournament-editor :is(input, h4):focus { scroll-margin-top: calc(var(--laes-header-height, 76px) + 12px); }
+.laes-admin-task-list { margin-top: 8px; }
+.laes-admin-task-list li + li { border-top: 1px solid var(--product-line); }
+.laes-admin-task-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  gap: 14px;
+  padding-block: 10px;
+}
+.laes-admin-task-list span { min-width: 0; }
+.laes-admin-task-list strong, .laes-admin-task-list small { display: block; }
+.laes-admin-task-list strong { font: 700 16px/1.25 var(--product-display); color: var(--product-oxblood); }
+.laes-admin-task-list small { margin-top: 4px; font-size: 13px; color: var(--product-muted); }
+.laes-admin-task-list a:hover strong { text-decoration: underline; text-underline-offset: .18em; }
+.laes-admin-task-list svg { color: var(--product-oxblood); }
+.laes-admin-queue { background: var(--product-paper); align-self: start; padding: 16px; }
+.laes-admin-queue h2 { padding-top: 0; border-top: 0; }
+.laes-admin-queue dl { margin-block: 12px 0; }
+.laes-admin-queue dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 9px; border-top: 1px solid var(--product-line); }
+.laes-admin-queue dd { color: var(--product-oxblood); font: 700 28px/1 var(--product-display); font-variant-numeric: tabular-nums; }
+
+.laes-auth-layout {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1.15fr) minmax(0, .85fr);
+  min-height: 100svh;
+}
+.laes-auth-masthead {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 76px;
+  padding: 10px var(--product-shell-inset);
+  color: var(--product-paper);
+  background: var(--product-shell);
+}
+.laes-auth-masthead :focus-visible { outline-color: #ffc774; }
+.laes-auth-back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 700 14px/1.25 var(--product-display); }
+.laes-auth-back:hover { text-decoration: underline; text-underline-offset: .18em; }
+.laes-auth-back svg { flex: none; color: #ffc774; }
+.laes-auth-body { padding: clamp(30px, 6vw, 88px) var(--product-shell-inset); }
+.laes-auth-form { max-width: 425px; margin-inline: auto; }
+.laes-auth-form > :is(h1, h2), .laes-auth-form > div > h2 {
+  font: 700 clamp(36px, 5vw, 58px)/1.03 var(--product-display);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.laes-auth-form [aria-label="Acesso ao portal"] {
+  border: 0;
+  border-bottom: 1px solid var(--product-line);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.laes-auth-form [aria-label="Acesso ao portal"] button {
+  min-height: 44px;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--product-display);
+}
+.laes-auth-form [aria-label="Acesso ao portal"] button[aria-pressed=true] {
+  background: transparent;
+  color: var(--product-oxblood);
+  box-shadow: inset 0 -2px 0 var(--product-oxblood);
+}
+.laes-auth-form input:not([type=checkbox]), .laes-auth-form button[type=submit] { border-radius: 0 !important; }
+.laes-auth-form button[type=submit] { min-height: 46px; }
+.laes-auth-form input[type=checkbox] { accent-color: var(--product-oxblood); }
+.laes-auth-territory {
+  display: grid;
+  grid-template-rows: 1fr minmax(240px, 1.2fr);
+  color: var(--product-paper);
+  background: var(--product-oxblood);
+}
+.laes-auth-territory-copy { align-self: end; padding: 32px clamp(24px, 4vw, 64px); }
+.laes-auth-territory .laes-product-kicker { color: #f8d6af; }
+.laes-auth-territory-copy > p:last-child { margin-top: 12px; font: 700 clamp(38px, 5vw, 72px)/.98 var(--product-display); letter-spacing: -.065em; }
+.laes-auth-territory figure {
+  position: relative;
+  background: #362a21 url("/images/about/alfenas-panorama.jpg") center / cover no-repeat;
+}
+.laes-auth-territory figcaption {
+  position: absolute;
+  inset: auto 0 0 auto;
+  padding: 8px 12px;
+  color: var(--product-paper);
+  background: var(--product-shell);
+  font-size: 12px;
+}
+
+@media (max-width: 959px) {
+  .laes-athlete-dashboard, .laes-admin-page .lt-admin-layout { grid-template-columns: minmax(0, 1fr); }
+  .laes-athlete-rail { position: static; }
+  .laes-athlete-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .laes-admin-page .lt-admin-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; }
+  .laes-admin-nav-group + .laes-admin-nav-group { border-top: 0; padding-top: 0; }
+  .laes-auth-layout { grid-template: auto 1fr / minmax(0, 1fr); }
+  .laes-auth-territory { display: none; }
+  .laes-auth-territory figure { background-image: none; }
+}
+@media (max-width: 580px) {
+  .laes-auth-masthead { min-height: 66px; }
+  .laes-auth-masthead a:first-child { min-width: 0; }
+  .laes-auth-back { font-size: 13px; min-width: max-content; }
+  .laes-athlete-dashboard, .laes-admin-page .lt-admin-layout { gap: 16px; }
+  .laes-athlete-masthead { align-items: start; flex-direction: column-reverse; gap: 10px; padding-block: 0 14px; }
+  .laes-athlete-identity { flex: initial; }
+  .laes-athlete-identity .laes-athlete-avatar { width: 34px !important; height: 34px !important; }
+  .laes-athlete-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .laes-admin-page .lt-admin-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .laes-admin-nav-group:last-child { grid-column: 2; margin-top: -10px; }
+  .laes-athlete-tabs .laes-athlete-tab, .laes-admin-page .lt-admin-nav a { font-size: 13px; }
+  .laes-athlete-desk, .laes-admin-overview { grid-template-columns: minmax(0, 1fr); }
+  .laes-admin-queue { grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laes-product-page :is(button, a, svg) { transition: none; }
+  .laes-product-page :is(button, a):hover svg { transform: none; }
+}
