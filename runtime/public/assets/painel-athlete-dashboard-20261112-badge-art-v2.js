@@ -1,4 +1,3 @@
-import { AthleteDashboardHome, AthleteHeading, AthleteNavigation, useAthleteNavigationOrientation } from "./laes-product-surfaces.js";
 import {CommunityDirectory} from "./laes-team-feature-athlete-20261112-v2-badge-art-v2.js";
 import {
   Bt as e,
@@ -2670,7 +2669,6 @@ function It({AthleteRegistration,AthleteTeamSection,AthleteProfile}) {
         };
       },
     });
-  const orientation = useAthleteNavigationOrientation();
   V.useEffect(()=>{if(!i?.athlete_registered_at)return;const incoming=new URLSearchParams(location.search).get('convite');if((incoming&&/^[a-f0-9]{64}$/.test(incoming))||sessionStorage.getItem('laes-team-link'))h('invites');else if(sessionStorage.getItem('laes-team-intent'))h('activity')},[i?.athlete_registered_at]);
   async function C(e, t, n = !1) {
     p(!0);
@@ -2714,26 +2712,433 @@ function It({AthleteRegistration,AthleteTeamSection,AthleteProfile}) {
           children: [
             (0, H.jsx)(Se, {}),
             (0, H.jsx)(`div`, {
-              className: "laes-product-page laes-athlete-page",
+              className: `bg-[#F5F4EE] px-4 py-6 sm:px-6 lg:py-8`,
               children: (0, H.jsxs)(jt, {
                 value: m,
                 onValueChange: h,
-                orientation,
-                className: "laes-athlete-dashboard",
+                className: `laes-athlete-dashboard mx-auto grid max-w-[1440px] items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)]`,
                 children: [
-                  (0, H.jsx)(AthleteHeading, { active: m, avatar: ce, name: i?.nick || e?.user_metadata?.display_name || "Atleta" }),
-                  (0, H.jsx)(AthleteNavigation, { List: Mt, Trigger: Nt, isStaff: a, pendingInvites: v.data?.invites.filter(invite => invite.status === "pendente").length }),
-                  (0, H.jsxs)("div", {
-                    className: "laes-athlete-workbench",
+                  (0, H.jsxs)(`aside`, {
+                    className: `rounded-3xl bg-black p-4 text-white lg:sticky lg:top-28`,
+                    children: [
+                      (0, H.jsxs)(`div`, {
+                        className: `mb-5 hidden border-b border-white/15 px-3 pb-5 lg:block`,
+                        children: [
+                          (0, H.jsx)(`p`, {
+                            className: `text-[10px] font-bold uppercase tracking-[0.25em] text-[#E08821]`,
+                            children: `Área do jogador`,
+                          }),
+                          (0, H.jsx)(`p`, {
+                            className: `mt-2 text-xl font-bold`,
+                            children: `Sua base. Sua liga.`,
+                          }),
+                        ],
+                      }),
+                      (0, H.jsx)(Mt, {
+                        "aria-label": `Navegação do painel`,
+                        className: `flex h-auto w-full justify-start gap-2 overflow-x-auto rounded-none bg-transparent p-0 lg:flex-col`,
+                        children: [
+                          [`home`, `Início`, pe],
+                          [`community`, `Comunidade`, A],
+                          [`team`, `Minha equipe`, oe],
+                          [`invites`, `Convites`, ae],
+                          [`activity`, `Atividade`, de],
+                          [`profile`, `Meu perfil`, ge],
+                          
+                          [`account`, `Configurações`, he],
+                        ].map(([e, t, n]) =>
+                          (0, H.jsxs)(
+                            Nt,
+                            {
+                              value: String(e),
+                              className: `flex shrink-0 items-center justify-start gap-3 rounded-xl px-4 py-3 text-white/65 data-[state=active]:bg-[#E08821] data-[state=active]:text-black lg:w-full`,
+                              children: [
+                                (0, H.jsx)(n, { className: `size-4` }),
+                                String(t),
+                                e === `invites` &&
+                                  !!v.data?.invites.filter(
+                                    (e) => e.status === `pendente`,
+                                  ).length &&
+                                  (0, H.jsx)(`span`, {
+                                    className: `ml-auto rounded-full bg-[#A21F25] px-2 text-xs text-white`,
+                                    children: v.data.invites.filter(
+                                      (e) => e.status === `pendente`,
+                                    ).length,
+                                  }),
+                              ],
+                            },
+                            String(e),
+                          ),
+                        ),
+                      }),
+                      a &&
+                        (0, H.jsx)(R, {
+                          asChild: !0,
+                          variant: `outline`,
+                          className: `mt-6 hidden w-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white lg:flex`,
+                          children: (0, H.jsxs)(y, {
+                            to: `/admin`,
+                            children: [
+                              `Administração `,
+                              (0, H.jsx)(F, { className: `size-4` }),
+                            ],
+                          }),
+                        }),
+                    ],
+                  }),
+                  (0, H.jsxs)(`div`, {
+                    className: `min-w-0`,
                     children: [
                       (0, H.jsx)(ye, {}),
+                      (0, H.jsxs)(`header`, {
+                        className: `relative mb-6 overflow-hidden rounded-3xl border border-black/10 bg-[#ECEADB] p-6 sm:p-8`,
+                        children: [
+                          (0, H.jsxs)(`div`, {
+                            className: `flex flex-wrap items-start justify-between gap-6`,
+                            children: [
+                              (0, H.jsxs)(`div`, {
+                                className: `flex min-w-0 items-center gap-4 sm:gap-5`,
+                                children: [
+                                  (0, H.jsx)(ce, {
+                                    className: `!size-16 shrink-0 border-white sm:!size-20`,
+                                  }),
+                                  (0, H.jsxs)(`div`, {
+                                    className: `min-w-0`,
+                                    children: [
+                                      (0, H.jsx)(`p`, {
+                                        className: `text-[10px] font-bold uppercase tracking-[0.22em] text-primary`,
+                                        children: `Sua base em Alfenas`,
+                                      }),
+                                      (0, H.jsxs)(`h1`, {
+                                        className: `mt-2 break-words text-2xl font-bold leading-tight sm:text-4xl`,
+                                        children: [
+                                          `Bom te ver, `,
+                                          i?.nick ||
+                                            e?.user_metadata?.display_name ||
+                                            `atleta`,
+                                          `.`,
+                                        ],
+                                      }),
+                                      (0, H.jsx)(`p`, {
+                                        className: `mt-2 text-sm text-black/60`,
+                                        children: `A próxima partida é melhor com a sua turma.`,
+                                      }),
+                                    ],
+                                  }),
+                                ],
+                              }),
+                              (0, H.jsxs)(`button`, {
+                                onClick: () => h(`profile`),
+                                className: `inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-4 py-2.5 text-xs font-semibold hover:bg-white`,
+                                children: [
+                                  `Meu perfil`,
+                                  (0, H.jsx)(ge, { size: 14 }),
+                                ],
+                              }),
+                            ],
+                          }),
+                          (0, H.jsxs)(`div`, {
+                            className: `mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5`,
+                            children: [
+                              (0, H.jsx)(`div`, {
+                                className: `flex flex-wrap gap-2`,
+                                children: g.data?.length
+                                  ? g.data.map((e) =>
+                                      (0, H.jsx)(
+                                        `span`,
+                                        {
+                                          className: `rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold`,
+                                          children:
+                                            e.modalities?.name ||
+                                            `Minha modalidade`,
+                                        },
+                                        e.modality_id,
+                                      ),
+                                    )
+                                  : (0, H.jsx)(`span`, {
+                                      className: `text-xs text-black/60`,
+                                      children: `Qual é o seu jogo? Complete suas modalidades.`,
+                                    }),
+                              }),
+                              (0, H.jsxs)(`button`, {
+                                className: `inline-flex items-center gap-2 text-sm font-bold text-primary`,
+                                onClick: () => h(`community`),
+                                children: [
+                                  `Encontrar minha turma`,
+                                  (0, H.jsx)(F, { size: 16 }),
+                                ],
+                              }),
+                            ],
+                          }),
+                        ],
+                      }),
+                      a &&
+                        (0, H.jsx)(R, {
+                          asChild: !0,
+                          variant: `outline`,
+                          className: `mb-5 lg:hidden`,
+                          children: (0, H.jsx)(y, {
+                            to: `/admin`,
+                            children: `Abrir administração`,
+                          }),
+                        }),
                       (0, H.jsx)($, {
-                        value: "home",
-                        children: v.isError ? (0, H.jsx)(x, { error: v.error }) : v.isPending ? (0, H.jsx)(d, {}) :
-                          (0, H.jsx)(AthleteDashboardHome, {
-                            data: v.data, games: g, registered: i?.onboarded, select: h, formatDate: S, memberLabel: t,
-                            community: (0, H.jsx)(Ce, { onOpen: () => h("community") })
-                          })
+                        value: `home`,
+                        className: `space-y-6`,
+                        children: v.isError
+                          ? (0, H.jsx)(x, { error: v.error })
+                          : v.isPending
+                            ? (0, H.jsx)(d, {})
+                            : (0, H.jsxs)(H.Fragment, {
+                                children: [
+                                  (0, H.jsx)(Ce, {
+                                    onOpen: () => h(`community`),
+                                  }),
+                                  (0, H.jsx)(`div`, {
+                                    className: `grid gap-4 sm:grid-cols-3`,
+                                    children: [
+                                      [
+                                        `Equipes`,
+                                        v.data.teams.length,
+                                        `team`,
+                                        oe,
+                                      ],
+                                      [
+                                        `Convites pendentes`,
+                                        v.data.invites.filter(
+                                          (e) => e.status === `pendente`,
+                                        ).length,
+                                        `invites`,
+                                        ae,
+                                      ],
+                                      [
+                                        `Modalidades`,
+                                        g.isError
+                                          ? `—`
+                                          : g.isPending
+                                            ? `…`
+                                            : new Set(
+                                                g.data?.map(
+                                                  (e) => e.modality_id,
+                                                ),
+                                              ).size,
+                                        `games`,
+                                        k,
+                                      ],
+                                    ].map(([e, t, n, r]) =>
+                                      (0, H.jsxs)(
+                                        `button`,
+                                        {
+                                          onClick: () => h(String(n)),
+                                          className: `rounded-2xl border border-black/10 bg-white p-5 text-left transition-colors hover:border-[#E08821] focus-visible:outline-2 focus-visible:outline-primary`,
+                                          children: [
+                                            (0, H.jsxs)(`div`, {
+                                              className: `flex items-center justify-between text-muted-foreground`,
+                                              children: [
+                                                (0, H.jsx)(`span`, {
+                                                  className: `text-sm`,
+                                                  children: String(e),
+                                                }),
+                                                (0, H.jsx)(r, {
+                                                  className: `size-5 text-[#A21F25]`,
+                                                }),
+                                              ],
+                                            }),
+                                            (0, H.jsx)(`p`, {
+                                              className: `mt-4 text-3xl font-bold`,
+                                              children: String(t),
+                                            }),
+                                          ],
+                                        },
+                                        String(n),
+                                      ),
+                                    ),
+                                  }),
+                                  !i?.onboarded &&
+                                    (0, H.jsxs)(`div`, {
+                                      className: `flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E08821]/30 bg-[#E08821]/10 p-5`,
+                                      children: [
+                                        (0, H.jsxs)(`div`, {
+                                          children: [
+                                            (0, H.jsx)(`h2`, {
+                                              className: `font-bold`,
+                                              children: `Vamos completar sua ficha?`,
+                                            }),
+                                            (0, H.jsx)(`p`, {
+                                              className: `mt-1 text-sm`,
+                                              children: `Conte quais jogos você joga e prepare seu perfil para a liga.`,
+                                            }),
+                                          ],
+                                        }),
+                                        (0, H.jsx)(R, {
+                                          onClick: () => h(`profile`),
+                                          children: `Completar perfil`,
+                                        }),
+                                      ],
+                                    }),
+                                  (0, H.jsxs)(`div`, {
+                                    className: `grid gap-5 xl:grid-cols-[1.1fr_0.9fr]`,
+                                    children: [
+                                      (0, H.jsxs)(`section`, {
+                                        className: `rounded-3xl border border-black/10 bg-white p-6`,
+                                        children: [
+                                          (0, H.jsxs)(`div`, {
+                                            className: `flex items-center justify-between`,
+                                            children: [
+                                              (0, H.jsx)(`h2`, {
+                                                className: `text-xl font-bold`,
+                                                children: `Minha equipe`,
+                                              }),
+                                              (0, H.jsx)(oe, {
+                                                className: `size-5 text-[#E08821]`,
+                                              }),
+                                            ],
+                                          }),
+                                          v.data.teams.length
+                                            ? v.data.teams.map((e) =>
+                                                (0, H.jsxs)(
+                                                  `div`,
+                                                  {
+                                                    className: `mt-5 flex items-center gap-4 rounded-2xl bg-[#F5F4EE] p-4`,
+                                                    children: [
+                                                      (0, H.jsx)(c, {
+                                                        name:
+                                                          e.teams?.name ||
+                                                          `Equipe`,
+                                                        className: `size-20 shrink-0`,
+                                                      }),
+                                                      (0, H.jsxs)(`div`, {
+                                                        children: [
+                                                          (0, H.jsx)(`h3`, {
+                                                            className: `font-bold`,
+                                                            children:
+                                                              e.teams?.name,
+                                                          }),
+                                                          (0, H.jsxs)(`p`, {
+                                                            className: `mt-1 text-xs text-muted-foreground`,
+                                                            children: [
+                                                              t[e.member_type],
+                                                              e.is_captain
+                                                                ? ` · Capitão`
+                                                                : ``,
+                                                            ],
+                                                          }),
+                                                          (0, H.jsx)(`button`, {
+                                                            onClick: () =>
+                                                              h(`team`),
+                                                            className: `mt-2 text-sm font-bold text-primary`,
+                                                            children: `Ver equipe →`,
+                                                          }),
+                                                        ],
+                                                      }),
+                                                    ],
+                                                  },
+                                                  e.id,
+                                                ),
+                                              )
+                                            : (0, H.jsxs)(`div`, {
+                                                className: `mt-5 rounded-2xl border border-dashed p-6`,
+                                                children: [
+                                                  (0, H.jsx)(`p`, {
+                                                    className: `font-bold`,
+                                                    children: `Seu próximo time pode estar aqui.`,
+                                                  }),
+                                                  (0, H.jsx)(`p`, {
+                                                    className: `mt-2 text-sm text-muted-foreground`,
+                                                    children: `Conheça os jogadores e acompanhe as vagas das equipes.`,
+                                                  }),
+                                                  (0, H.jsx)(R, {
+                                                    asChild: !0,
+                                                    variant: `outline`,
+                                                    className: `mt-5`,
+                                                    children: (0, H.jsxs)(y, {
+                                                      to: `/equipes`,
+                                                      children: [
+                                                        `Explorar vagas `,
+                                                        (0, H.jsx)(F, {
+                                                          className: `size-4`,
+                                                        }),
+                                                      ],
+                                                    }),
+                                                  }),
+                                                ],
+                                              }),
+                                        ],
+                                      }),
+                                      (0, H.jsxs)(`section`, {
+                                        className: `rounded-3xl bg-black p-6 text-white`,
+                                        children: [
+                                          (0, H.jsx)(`p`, {
+                                            className: `text-[10px] uppercase tracking-[0.2em] text-[#E08821]`,
+                                            children: `Alfenas joga junto`,
+                                          }),
+                                          (0, H.jsxs)(`h2`, {
+                                            className: `mt-4 text-2xl font-bold`,
+                                            children: [
+                                              `Uma comunidade.`,
+                                              (0, H.jsx)(`br`, {}),
+                                              `Muitas possibilidades.`,
+                                            ],
+                                          }),
+                                          (0, H.jsx)(`p`, {
+                                            className: `mt-4 text-sm leading-relaxed text-white/65`,
+                                            children: `Encontre quem joga a sua modalidade e acompanhe o movimento da liga.`,
+                                          }),
+                                          (0, H.jsxs)(R, {
+                                            onClick: () => h(`community`),
+                                            className: `mt-6 bg-[#E08821] text-black hover:bg-[#E08821]/90`,
+                                            children: [
+                                              `Explorar comunidade `,
+                                              (0, H.jsx)(F, {
+                                                className: `size-4`,
+                                              }),
+                                            ],
+                                          }),
+                                        ],
+                                      }),
+                                    ],
+                                  }),
+                                  (0, H.jsxs)(`section`, {
+                                    className: `rounded-3xl border border-black/10 bg-white p-6`,
+                                    children: [
+                                      (0, H.jsx)(`h2`, {
+                                        className: `text-xl font-bold`,
+                                        children: `Últimos avisos`,
+                                      }),
+                                      v.data.notices.length
+                                        ? v.data.notices
+                                            .slice(0, 3)
+                                            .map((e) =>
+                                              (0, H.jsxs)(
+                                                `article`,
+                                                {
+                                                  className: `mt-4 border-t pt-4`,
+                                                  children: [
+                                                    (0, H.jsx)(`p`, {
+                                                      className: `text-xs text-muted-foreground`,
+                                                      children: S(e.created_at),
+                                                    }),
+                                                    (0, H.jsx)(`h3`, {
+                                                      className: `mt-1 font-bold`,
+                                                      children: e.title,
+                                                    }),
+                                                    (0, H.jsx)(`p`, {
+                                                      className: `mt-2 line-clamp-3 text-sm text-muted-foreground`,
+                                                      children: e.body,
+                                                    }),
+                                                  ],
+                                                },
+                                                e.id,
+                                              ),
+                                            )
+                                        : (0, H.jsx)(`p`, {
+                                            className: `mt-4 text-sm text-muted-foreground`,
+                                            children: `Tudo em dia. Os próximos avisos da liga aparecem aqui.`,
+                                          }),
+                                    ],
+                                  }),
+                                ],
+                              }),
                       }),
                       (0, H.jsx)($, {
                         value: `community`,
@@ -2957,4 +3362,4 @@ var Lt = (props) =>
   });
 export { Lt as component };
 
-function laesPanelTab(uid){const [tab,setTab]=V.useState(()=>{if(typeof sessionStorage==='undefined')return 'home';const saved=sessionStorage.getItem('laes-panel-tab:'+uid);return ['home','community','team','invites','activity','profile','games','account'].includes(saved)?saved:'home'});return [tab,value=>{sessionStorage.setItem('laes-panel-tab:'+uid,value);setTab(value)}]}
+function laesPanelTab(uid){const [tab,setTab]=V.useState(()=>{if(typeof sessionStorage==='undefined')return 'home';const saved=sessionStorage.getItem('laes-panel-tab:'+uid);return ['home','community','team','invites','activity','profile','account'].includes(saved)?saved:'home'});return [tab,value=>{sessionStorage.setItem('laes-panel-tab:'+uid,value);setTab(value)}]}
