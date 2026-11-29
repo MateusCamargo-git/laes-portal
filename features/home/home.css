@@ -13,8 +13,8 @@
 }
 .home-territory span { border-left: 1px solid #ca8e7f; padding-left: 13px; }
 .home-opening h1 {
-  font: 700 clamp(3.35rem, 6.65vw, 6.65rem)/.91 var(--laes-display);
-  letter-spacing: -.058em; max-width: 10ch; text-wrap: balance; margin: 0;
+  font: 700 clamp(3.35rem, 5.9vw, 6rem)/.91 var(--laes-display);
+  letter-spacing: -.052em; max-width: 13ch; text-wrap: balance; margin: 0;
 }
 .home-opening-copy > p:not(.home-territory) {
   margin-block: 22px 24px; max-width: 43ch; color: #f4ded4; font-size: clamp(1rem, 1.35vw, 1.18rem);

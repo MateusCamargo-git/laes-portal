@@ -44,7 +44,7 @@ function FirstSteps({ signedIn }) {
         </Link>
       </li>)}
     </ol>
-    <Link className="laes-text-link home-community-link" to="/painel">Procurar jogadores na comunidade <DirectionIcon /></Link>
+    <Link className="laes-text-link home-community-link" to="/painel">{signedIn ? 'Procurar jogadores na comunidade' : 'Entrar para encontrar jogadores'} <DirectionIcon /></Link>
   </section>;
 }
 
