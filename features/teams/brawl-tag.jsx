@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 export function normalizeBrawlTag(value) {
   const tag = (value ?? '').trim().toUpperCase();
@@ -6,7 +6,7 @@ export function normalizeBrawlTag(value) {
 }
 
 export function BrawlTagInput({ value, onChange, disabled }) {
-  const hintId = useId();
+  const hintId = React.useId();
   return <label className="ar-field lt-field">
     <span>Player Tag do Brawl Stars *</span>
     <input type="text" required maxLength={16} autoComplete="off" autoCapitalize="characters"
