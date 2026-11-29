@@ -1,9 +1,20 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {testSupabase} from '../scripts/supabase-config.mjs';
+import {isolatedContext} from './browser-isolation.mjs';
+import {publicFixture} from './public-fixtures.mjs';
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3023';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{})});
 try{
- const p=await browser.newPage({ignoreHTTPSErrors:!!process.env.TEST_IGNORE_TLS,viewport:{width:1365,height:1000}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const context=await isolatedContext(browser,base,{viewport:{width:1365,height:1000}});
+ await context.route(`${testSupabase.url}/**`,route=>{
+  const request=route.request();
+  const url=new URL(request.url());
+  const readsTeamMembers=request.method()==='POST'&&url.pathname==='/rest/v1/rpc/get_team_card_members';
+  if(request.method()!=='GET'&&!readsTeamMembers)return route.abort('blockedbyclient');
+  return route.fulfill({json:publicFixture(url,request.headers().accept)});
+ });
+ const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base,{waitUntil:'networkidle'});await p.locator('.phase-one-strip a').first().waitFor();assert.equal(await p.locator('.phase-one-group').first().locator('a').count(),8);
  await p.getByRole('heading',{name:'Equipes em destaque'}).waitFor();assert.equal(await p.locator('a[href^="/equipes/"]').count(),6);
  for(const [path,label] of [['/sobre','Sobre'],['/modalidades','Modalidades'],['/equipes','Equipes'],['/campeonatos','Campeonatos'],['/noticias','Notícias'],['/ao-vivo','Ao vivo'],['/contato','Contato']]){

@@ -2,12 +2,27 @@ import {cpSync,mkdirSync,rmSync,readFileSync,writeFileSync,statSync,readdirSync,
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {build,transform} from 'esbuild';
+import {productionSupabase,readSupabaseConfig} from './supabase-config.mjs';
+
+const supabase=readSupabaseConfig();
+
+function injectSupabaseConfig(dir){
+ visit(dir,file=>{
+  if(!/\.(js|mjs|html|json)$/.test(file))return;
+  let code=readFileSync(file,'utf8');
+  code=code.replaceAll(productionSupabase.url,()=>supabase.url)
+    .replaceAll(productionSupabase.projectRef,()=>supabase.projectRef)
+    .replaceAll(productionSupabase.key,()=>supabase.key);
+  writeFileSync(file,code);
+ });
+}
 
 // runtime/ is the preserved, reviewed application. Never compile the obsolete Vite site.
 rmSync('.output',{recursive:true,force:true});
 mkdirSync('.output',{recursive:true});
 cpSync('runtime/server','.output/server',{recursive:true});
 cpSync('runtime/public','.output/public',{recursive:true});
+writeFileSync('.output/server/laes-supabase.mjs',`export default ${JSON.stringify(supabase)};\n`);
 mkdirSync('.output/server/node_modules',{recursive:true});
 cpSync('node_modules/tslib','.output/server/node_modules/tslib',{recursive:true});
 
@@ -50,6 +65,8 @@ for(const browser of [true,false]){
  code=code.slice(0,start)+factory+card.code.replaceAll('function TournamentCard(',`function ${name}(`)+'\n'+code.slice(end);writeFileSync(file,code);
 }
 
+injectSupabaseConfig('.output');
+
 // Version scripts and styles together so cached styles cannot drift from the markup.
 const assetsDir='.output/public/assets';const names=readdirSync(assetsDir).filter(n=>/\.(js|css)$/.test(n));
 const release=createHash('sha256');for(const n of names.sort()){release.update(n);release.update(readFileSync(path.join(assetsDir,n)))}
@@ -65,5 +82,5 @@ const previous=JSON.parse(code.slice(start,end));const assets={};
 const mime={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.txt':'text/plain; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2'};
 visit('.output/public',file=>{const relative=path.relative('.output/public',file).split(path.sep).join('/');const key='/'+relative;const bytes=readFileSync(file);assets[key]={type:previous[key]?.type||mime[path.extname(file)]||'application/octet-stream',path:'../public/'+relative,size:bytes.length,etag:'"'+createHash('sha256').update(bytes).digest('hex')+'"',mtime:statSync(file).mtime.toISOString()}});
 code=code.slice(0,start)+JSON.stringify(assets,null,2)+code.slice(end);writeFileSync(entry,code);
-writeFileSync('.output/release.json',JSON.stringify({version,entry:mappings.find(([n])=>n==='index-laes-agenda-20261115-v1.js')[1]},null,2));
+writeFileSync('.output/release.json',JSON.stringify({version,environment:supabase.mode,entry:mappings.find(([n])=>n==='index-laes-agenda-20261115-v1.js')[1]},null,2));
 console.log(`LAES ${version}: one browser entry, ${names.length} versioned scripts and styles; runtime and editable features ready.`);

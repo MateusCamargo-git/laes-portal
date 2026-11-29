@@ -4,14 +4,14 @@ Código da aplicação publicada em https://ligaalfenense.com.br. O GitHub é a 
 
 ## Desenvolvimento e publicação
 
-Node.js 24 e npm:
+Use Node.js 24. Alterações seguem por branch de trabalho, PR, CI obrigatório,
+merge aprovado e deploy automático na Hostinger. O CI inicia o servidor de teste
+automaticamente. Para depuração com LAES Dev, use `.env.example` e os comandos
+do [procedimento de publicação](docs/publicacao.md).
 
-```sh
-npm ci
-npm run build
-npm test
-npm start
-```
+O build fixa a mesma configuração Supabase no cliente, SSR, CSP e APIs do
+artefato. O ambiente de teste usa fixtures isoladas e os ambientes reais
+aceitam somente chaves Supabase publishable.
 
 A saída é `.output/`, o tipo de aplicação na Hostinger é **Nitro** e a entrada é `server/index.mjs` dentro dessa saída. O build não altera os arquivos de entrada e recalcula os tamanhos/ETags dos assets. Todos os módulos de navegador recebem uma versão única para manter imports circulares, roteador e React na mesma instância.
 
@@ -35,10 +35,10 @@ Parte da aplicação original só estava disponível como JavaScript compilado n
 
 ## Dados e segredos
 
-Os dados atuais permanecem no Supabase. Não executar os arquivos SQL de teste na produção sem revisar seus cenários e transações. Nenhum arquivo `.env`, senha ou chave privilegiada deve entrar no Git. As credenciais Twitch existentes ficam nas variáveis de ambiente da Hostinger. A chave pública do Supabase presente no cliente é protegida pelas regras do banco.
+Os dados atuais permanecem no Supabase. Execute SQL de teste apenas em LAES Dev ou em ambiente descartável, com dados sintéticos. Mantenha arquivos `.env`, senhas e chaves privilegiadas fora do Git. As credenciais Twitch existentes ficam nas variáveis de ambiente da Hostinger. A chave pública do Supabase presente no cliente é protegida pelas regras do banco.
 
 ## Reversão
 
-Republique um commit anterior conhecido pela integração Git. A primeira consolidação preservou uma cópia local da aplicação completa e a versão anterior da Hostinger. Registros, usuários, elencos e torneios não são apagados por uma atualização de interface.
+Use o [procedimento de rollback](docs/publicacao.md#rollback) para restaurar o deploy saudável e sincronizar o Git por PR de reversão.
 
 Detalhes da manutenção: [docs/maintenance-20261117.md](docs/maintenance-20261117.md).

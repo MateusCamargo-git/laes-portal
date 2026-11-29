@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { testSupabase } from '../scripts/supabase-config.mjs';
+import { isolatedContext } from './browser-isolation.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3023';
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH;
 const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
-const project = 'txwxodscfnbsgltmrfjz';
+const project = testSupabase.projectRef;
 const email = 'qa@example.invalid';
 const password = 'Test-only-A7!';
 const user = {
@@ -21,12 +23,13 @@ const token = 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ sub: user.i
 const session = { access_token: token, refresh_token: 'test', expires_at: exp, expires_in: 3600, token_type: 'bearer', user };
 
 try {
-  const page = await browser.newPage();
+  const context = await isolatedContext(browser, base);
+  const page = await context.newPage();
   let storedPassword;
   let writes = 0;
   let signups = 0;
   let enteredUserId;
-  await page.route(`https://${project}.supabase.co/**`, async route => {
+  await page.route(`${testSupabase.url}/**`, async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     const send = (json, status = 200) => route.fulfill({ json, status });
