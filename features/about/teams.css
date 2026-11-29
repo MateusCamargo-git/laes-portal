@@ -1,0 +1,21 @@
+.laes-about-teams{margin-top:40px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.laes-about-team{display:flex;flex-direction:column;background:#fff;color:#141414;border-radius:18px;padding:16px;min-width:0;transition:transform .18s,box-shadow .18s}
+.laes-about-team:hover{transform:translateY(-4px);box-shadow:0 0 0 2px #e08821}
+.laes-about-team-art{height:184px;display:flex;align-items:center;justify-content:center}
+.laes-about-team-art img{width:100%;height:100%;object-fit:contain}
+.laes-about-team>span{border-top:1px solid #e4e2dc;margin-top:12px;padding-top:14px;text-align:center;font-size:11px;font-weight:700;line-height:1.4;text-transform:uppercase;letter-spacing:.025em}
+.laes-about-team-placeholder{height:243px;background:#ffffff10;border:1px solid #ffffff12;border-radius:18px}
+.laes-about-team-notice{margin-top:32px;color:#d4d0c5}
+.laes-about-team-notice a{text-decoration:underline;color:#e9a64e}
+@media(max-width:1319px){
+.laes-about-teams{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+.laes-about-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.laes-about-team{padding:12px;border-radius:14px}
+.laes-about-team-art{height:165px}
+.laes-about-team>span{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+.laes-about-team{transition:none!important}
+}
