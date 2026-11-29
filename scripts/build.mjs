@@ -61,11 +61,11 @@ for (const bridge of [
  { file: '.output/public/assets/routes-QIu7Ndv--badge-art-v2.js', functionMarker: 'function V(){',
    renderMarker: 'return(0,N.jsxs)(N.Fragment,{children:[', endMarker: '}export{V as component}',
    module: './laes-home-page.js', jsx: 'N.jsx',
-   props: 'mods:e,teams:n,tournaments:r,news:s,GamesStrip:z,CommunityNumbers:L,HomeBanners:B,LiveSection,TeamCard:a,TournamentCard:h,NewsCard:i' },
+   props: 'mods:e,teams:n,tournaments:r,news:s,ModalityLogo:E,CommunityNumbers:L,HomeBanners:B,LiveSection,TeamCard:a,NewsCard:i' },
  { file: '.output/server/_ssr/routes-CHDXWAkM.mjs', functionMarker: 'function Index() {',
    renderMarker: 'return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment', endMarker: '\n}\n//#endregion',
    module: './laes-home-page.mjs', jsx: 'import_jsx_runtime.jsx',
-   props: 'mods,teams,tournaments,news,GamesStrip,CommunityNumbers,HomeBanners,LiveSection,TeamCard,TournamentCard,NewsCard' },
+   props: 'mods,teams,tournaments,news,ModalityLogo,CommunityNumbers,HomeBanners,LiveSection,TeamCard,NewsCard' },
 ]) {
  const source = readFileSync(bridge.file, 'utf8').replace(/\r\n/g, '\n');
  const entry = source.indexOf(bridge.functionMarker);
@@ -74,6 +74,22 @@ for (const bridge of [
  if (entry < 0 || start < 0 || end <= start) throw Error(`Homepage bridge changed: ${bridge.file}`);
  const render = `return (0,${bridge.jsx})(HomePage,{${bridge.props}});`;
  writeFileSync(bridge.file, `import { HomePage } from "${bridge.module}";\n` + source.slice(0, start) + render + source.slice(end));
+}
+
+// Desktop and browser render the same footer while retaining the existing
+// official-channel configuration and queries.
+for (const bridge of [
+ { file: '.output/public/assets/index-laes-agenda-20261115-v1.js', start: 'function co()', end: 'function lo(', jsx: 'L.jsx', channels: 'ao' },
+ { file: '.output/server/_ssr/router-CDniV3l8.mjs', start: 'function SiteFooter()', end: 'function reportLovableError(', jsx: 'import_jsx_runtime.jsx', channels: 'OfficialChannels' },
+]) {
+ const source = readFileSync(bridge.file, 'utf8');
+ const start = source.indexOf(bridge.start);
+ const end = source.indexOf(bridge.end, start);
+ const headerImport = 'import {SiteHeader as LaesSiteHeader}';
+ if (start < 0 || end <= start || !source.includes(headerImport)) throw Error(`Footer bridge changed: ${bridge.file}`);
+ const footer = `${bridge.start}{return (0,${bridge.jsx})(LaesSiteFooter,{OfficialChannels:${bridge.channels}})}\n`;
+ writeFileSync(bridge.file, (source.slice(0, start) + footer + source.slice(end))
+   .replace(headerImport, 'import {SiteHeader as LaesSiteHeader,SiteFooter as LaesSiteFooter}'));
 }
 
 // The card is shared between home, agenda and server rendering.

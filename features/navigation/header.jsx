@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, MediaImage, supabase, useAuth } from '@laes/runtime';
+import { DirectionIcon } from '../design-system/components.jsx';
 
 const mainLinks = [
   ['/modalidades', 'Modalidades'], ['/equipes', 'Equipes'],
@@ -84,7 +85,7 @@ export function SiteHeader() {
     <div className="laes-frame lh-inner">
       <Link to="/" className="lh-brand" aria-label="LAES, página inicial" onClick={close}>
         <img src="/images/laes/logo-principal.png" width="49" height="49" alt="" />
-        <span><strong>LAES</strong><small>E-SPORTS ALFENAS</small></span>
+        <span><strong>LAES</strong><small>ALFENAS E-SPORTS</small></span>
       </Link>
       <nav className="lh-nav" aria-label="Principal">
         {navLinks(mainLinks)}
@@ -112,4 +113,36 @@ export function SiteHeader() {
     </div>
     {error && <p className="laes-frame lh-error" role="alert">{error}</p>}
   </header>;
+}
+
+const footerGroups = [
+  { label: 'Competir', links: mainLinks },
+  { label: 'Participar', links: [['/faca-parte', 'Faça parte'], ['/cadastro', 'Criar conta'], ['/painel', 'Meu painel']] },
+  { label: 'A Liga', links: leagueLinks },
+];
+
+export function SiteFooter({ OfficialChannels }) {
+  return <footer className="laes-footer">
+    <div className="laes-frame">
+      <div className="laes-footer-feature">
+        <div><h2>Seu próximo time está aqui.</h2><p>Conheça as modalidades e veja como jogar pela LAES.</p></div>
+        <Link className="laes-action" to="/faca-parte">Começar na liga <DirectionIcon /></Link>
+      </div>
+      <div className="laes-footer-index">
+        <div className="laes-footer-mark">
+          <Link to="/" aria-label="LAES, página inicial"><img src="/images/laes/logo-principal.png" width="74" height="74" alt="" /></Link>
+          <p>Liga Alfenense de E-Sports<br />Alfenas, Minas Gerais</p>
+        </div>
+        {footerGroups.map(({ label, links }) => <nav key={label} aria-label={label}>
+          <h3>{label}</h3>
+          <ul>{links.map(([to, title]) => <li key={to}><Link to={to}>{title}</Link></li>)}</ul>
+        </nav>)}
+        <div className="laes-footer-channels"><h3>Canais oficiais</h3><OfficialChannels compact /></div>
+      </div>
+      <div className="laes-footer-legal">
+        <p>© {new Date().getFullYear()} LAES</p>
+        <nav aria-label="Privacidade e termos"><Link to="/privacidade">Política de Privacidade</Link><Link to="/termos">Termos de Uso</Link></nav>
+      </div>
+    </div>
+  </footer>;
 }
