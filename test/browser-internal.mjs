@@ -55,22 +55,40 @@ const fixture={"teams": [{"id": "00000000-0000-4000-8000-000000000011", "name": 
  if(!['GET','HEAD'].includes(method))writes.push({table,method,payload:req.postDataJSON()});}
  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
  });
- const p=await context.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+'/'+(role==='athlete'?'painel':'admin'),{waitUntil:'networkidle'});await p.getByRole('heading',{name:manager?'Campeonatos':admin?'Administração da LAES':/Bom te ver/}).first().waitFor();
+ const p=await context.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+'/'+(role==='athlete'?'painel':'admin'),{waitUntil:'networkidle'});await p.getByRole('heading',{name:manager?'Campeonatos':admin?'Administração da LAES':'Painel do atleta'}).first().waitFor();
  console.log(admin?'ADMIN':'ATHLETE',(await p.locator('main').innerText()).slice(0,2200));
+ if(role==='athlete'){
+  const tablist=p.getByRole('tablist',{name:'Navegação do painel'});
+  const start=tablist.getByRole('tab',{name:'Início',exact:true});
+  const next=tablist.getByRole('tab',{name:'Minha equipe',exact:true});
+  for(const width of [1365,390,320]){
+   await p.setViewportSize({width,height:900});
+   const orientation=width===1365?'vertical':'horizontal';
+   await p.waitForFunction(value=>document.querySelector('[aria-label="Navegação do painel"]')?.getAttribute('aria-orientation')===value,orientation);
+   await start.click();
+   await start.focus();
+   await p.keyboard.press(orientation==='vertical'?'ArrowDown':'ArrowRight');
+   await p.waitForFunction(()=>document.activeElement?.textContent.trim()==='Minha equipe');
+   assert.equal(await next.getAttribute('aria-selected'),'true');
+   await p.getByRole('heading',{name:'Minha equipe',exact:true,level:1}).waitFor();
+   await tablist.getByRole('tab',{name:'Configurações',exact:true}).waitFor();
+   const masthead=await p.locator('.laes-athlete-masthead').boundingBox();
+   assert(masthead && masthead.x>=12 && masthead.x+masthead.width<=width-12, 'Athlete masthead keeps side margins');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+  }
+ }
  if(admin){
   const layout=p.locator('.lt-admin-layout');
   const navigation=p.getByRole('navigation',{name:'Administração da Liga'});
-  const cards=p.locator('.lt-admin-task-grid');
+  const tasks=p.locator('.laes-admin-task-list');
   for(const width of [1365,390]){
    await p.setViewportSize({width,height:900});
    assert.equal(await layout.evaluate(el=>getComputedStyle(el).display),'grid');
-   assert.equal(await cards.evaluate(el=>getComputedStyle(el).display),'grid');
-   assert.equal(await navigation.evaluate(el=>getComputedStyle(el).display),width===390?'flex':'grid');
-   const first=await cards.locator('a').first().boundingBox();
-   const second=await cards.locator('a').nth(1).boundingBox();
+   assert.equal(await navigation.evaluate(el=>getComputedStyle(el).display),'grid');
+   const first=await tasks.locator('a').first().boundingBox();
+   const second=await tasks.locator('a').nth(1).boundingBox();
    assert(first&&second);
-   if(width===390)assert(second.y>=first.y+first.height);
-   else assert(second.x>=first.x+first.width);
+   assert(second.y>=first.y+first.height);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   }
  }
@@ -85,6 +103,7 @@ const fixture={"teams": [{"id": "00000000-0000-4000-8000-000000000011", "name": 
   await p.goBack();
   await p.getByRole('heading',{name:'Insígnias',exact:true,level:1}).waitFor();
   await p.getByRole('navigation',{name:'Administração da Liga'}).getByRole('link',{name:'Gerenciar elencos',exact:true}).click();
+  await p.waitForFunction(()=>document.activeElement?.id==='laes-admin-section');
   await p.getByRole('button',{name:'Editar página da equipe'}).click();
   await p.getByLabel('Nome da equipe',{exact:true}).fill('Equipe atualizada');
   await p.getByLabel('Escolher imagem do PC ou celular').setInputFiles({name:'escudo.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aBSsAAAAASUVORK5CYII=','base64')});
@@ -119,6 +138,7 @@ const fixture={"teams": [{"id": "00000000-0000-4000-8000-000000000011", "name": 
   await p.getByRole('heading',{name:'Campeonatos',exact:true}).waitFor();
   assert.equal(await p.getByRole('link',{name:'Pessoas e acessos'}).count(),0);
   await p.getByRole('button',{name:'Novo campeonato'}).click();
+  await p.waitForFunction(()=>document.activeElement?.getAttribute('name')==='name');
   const scope=p.getByLabel('Modalidade',{exact:true});
   assert.equal(await scope.getByRole('option',{name:otherModality.name}).count(),0);
   await scope.selectOption(modality.id);
@@ -129,6 +149,8 @@ const fixture={"teams": [{"id": "00000000-0000-4000-8000-000000000011", "name": 
   await p.getByRole('button',{name:'Editar',exact:true}).click();
   await p.getByRole('button',{name:'Prévia',exact:true}).click();
   await p.getByRole('region',{name:'Prévia do campeonato'}).waitFor();
+  await p.waitForFunction(()=>document.activeElement?.textContent==='Copa LAES QA');
+  assert.equal(await p.getByLabel('Nome do campeonato').isVisible(),false);
   await p.getByRole('button',{name:'Publicar na agenda'}).click();
   await p.getByText('Campeonato publicado.').waitFor();
   assert.deepEqual(writes.map(write=>[write.method,write.payload.modality_id,write.payload.published,write.payload.starts_at]),[

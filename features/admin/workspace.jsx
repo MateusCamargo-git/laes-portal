@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "@laes/runtime";
 
 const statuses = {
@@ -153,6 +153,13 @@ function TournamentForm({ record, modalities, onSaved, onCancel }) {
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const nameField = useRef(null);
+  const previewTitle = useRef(null);
+
+  useEffect(() => {
+    if (preview) previewTitle.current?.focus();
+    else nameField.current?.focus();
+  }, [preview]);
 
   async function save(payload) {
     if (busy) return;
@@ -204,7 +211,7 @@ function TournamentForm({ record, modalities, onSaved, onCancel }) {
     ));
   }
 
-  return <div className="lt-panel">
+  return <div className="lt-panel laes-tournament-editor">
     <h3>{record ? "Editar campeonato" : "Novo campeonato"}</h3>
     <p className="lt-muted">Comece pelo nome e a modalidade. Você pode salvar um rascunho e completar os detalhes depois.</p>
     <Feedback error={error} />
@@ -212,7 +219,7 @@ function TournamentForm({ record, modalities, onSaved, onCancel }) {
       <fieldset disabled={busy} className="lt-team-form-group">
         <legend>Identificação do campeonato</legend>
         <div className="lt-admin-fields">
-        <Field label="Nome do campeonato"><input name="name" required maxLength={120} defaultValue={record?.name} placeholder="Ex.: Copa LAES de VALORANT" /></Field>
+        <Field label="Nome do campeonato"><input ref={nameField} name="name" required maxLength={120} defaultValue={record?.name} placeholder="Ex.: Copa LAES de VALORANT" /></Field>
         <Field label="Modalidade"><select name="modality_id" required defaultValue={record?.modality_id || ""}>
           <option value="">Selecione a modalidade</option>
           {modalities.map(modality => <option key={modality.id} value={modality.id}>{modality.name}</option>)}
@@ -247,7 +254,7 @@ function TournamentForm({ record, modalities, onSaved, onCancel }) {
     </form>
     {preview && <section className="lt-request lt-admin-preview" aria-label="Prévia do campeonato">
       <p className="lt-eyebrow">Prévia do campeonato</p>
-      <h4>{preview.name}</h4>
+      <h4 ref={previewTitle} tabIndex={-1}>{preview.name}</h4>
       <p>{modalities.find(modality => modality.id === preview.modality_id)?.name} · {preview.is_laes ? "Organizado pela LAES" : "Evento externo"} · {statuses[preview.status]}</p>
       {preview.starts_at && <p>Início em {brasilia.format(new Date(preview.starts_at))} (Brasília)</p>}
       {preview.registration_deadline && <p>Inscrições até {brasilia.format(new Date(preview.registration_deadline))} (Brasília)</p>}
@@ -272,6 +279,14 @@ export function TournamentWorkspace({ load, modalities }) {
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState("");
   const [page, setPage] = useState(0);
+  const editorTrigger = useRef(null);
+  const newEventButton = useRef(null);
+  useEffect(() => {
+    if (editing || !editorTrigger.current) return;
+    const trigger = editorTrigger.current;
+    editorTrigger.current = null;
+    (trigger.isConnected ? trigger : newEventButton.current)?.focus();
+  }, [editing]);
   const ids = modalities.map(modality => modality.id);
   const events = load(async () => {
     if (!ids.length) return [];
@@ -283,7 +298,11 @@ export function TournamentWorkspace({ load, modalities }) {
   return <section className="lt-admin-workspace">
     <div className="lt-panel">
       <div className="lt-admin-row"><div><h2>Campeonatos</h2><p className="lt-muted">Gerencie seus eventos e a agenda pública da Liga.</p></div>
-        <button className="lt-button" type="button" disabled={!!editing || !ids.length} onClick={() => {setNotice(""); setEditing({});}}>Novo campeonato</button>
+        <button ref={newEventButton} className="lt-button" type="button" disabled={!!editing || !ids.length} onClick={event => {
+          editorTrigger.current = event.currentTarget;
+          setNotice("");
+          setEditing({});
+        }}>Novo campeonato</button>
       </div>
       <Feedback error={events.error} notice={notice} />
       <div className="lt-admin-fields">
@@ -305,7 +324,11 @@ export function TournamentWorkspace({ load, modalities }) {
         <div><h3>{record.name}</h3><p>{record.published ? "Publicado" : "Rascunho"} · {statuses[record.status]} · {record.is_laes ? "LAES" : "Evento externo"}</p></div>
         <div className="lt-actions">
           {record.published && <a className="lt-link" href={`/campeonatos/${record.id}`}>Ver página</a>}
-          <button className="lt-button lt-secondary" type="button" disabled={!!editing} onClick={() => {setNotice(""); setEditing(record);}}>Editar</button>
+          <button className="lt-button lt-secondary" type="button" disabled={!!editing} onClick={event => {
+            editorTrigger.current = event.currentTarget;
+            setNotice("");
+            setEditing(record);
+          }}>Editar</button>
         </div>
       </div>)}
       <div className="lt-actions">

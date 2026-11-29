@@ -1,3 +1,4 @@
+import { ProductAuthLayout } from "./laes-product-surfaces.mjs";
 import { r as __toESM } from "../_runtime.mjs";
 import { r as supabase } from "./backend-mB6vbMUi.mjs";
 import { m as require_react, p as require_jsx_runtime } from "../_libs/@radix-ui/react-avatar+[...].mjs";
@@ -270,85 +271,7 @@ function AccountSetup() {
 	});
 }
 function AuthLayout({ children }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen bg-white lg:grid lg:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.65fr)]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-			className: "relative overflow-hidden bg-ink text-cream lg:sticky lg:top-0 lg:h-screen",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LionMark, { className: "pointer-events-none absolute -bottom-20 -right-24 hidden size-[32rem] text-accent/5 lg:block" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative flex h-full flex-col px-6 py-4 sm:px-10 lg:py-10",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Logo, {}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "my-auto hidden py-12 lg:block",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "eyebrow text-accent",
-								children: "Sua próxima fase começa aqui"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-								className: "mt-5 max-w-sm text-4xl font-bold leading-tight xl:text-5xl",
-								children: [
-									"O talento é local.",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-accent",
-										children: "O próximo passo é seu."
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-6 max-w-sm text-base leading-relaxed text-cream/65",
-								children: "Encontre sua comunidade, conecte-se com outros jogadores e represente Alfenas no competitivo."
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-								className: "mt-10 grid gap-5 text-sm",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-										className: "flex items-center gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "rounded-xl border border-white/10 bg-white/5 p-2.5 text-accent",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gamepad2, { size: 20 })
-										}), "Escolha suas modalidades"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-										className: "flex items-center gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "rounded-xl border border-white/10 bg-white/5 p-2.5 text-accent",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsersRound, { size: 20 })
-										}), "Encontre uma equipe para jogar"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-										className: "flex items-center gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "rounded-xl border border-white/10 bg-white/5 p-2.5 text-accent",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { size: 20 })
-										}), "Acompanhe campeonatos e oportunidades"]
-									})
-								]
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "hidden text-xs tracking-wide text-cream/40 lg:block",
-						children: "Liga Alfenense de E-Sports · Alfenas, MG"
-					})
-				]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "px-5 py-6 sm:px-10 lg:px-12 lg:py-8",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-				to: "/",
-				className: "inline-flex items-center gap-3 text-sm font-medium text-muted-foreground hover:text-primary",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "rounded-xl border border-border p-2",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { size: 18 })
-				}), "Voltar para home"]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mx-auto w-full max-w-[480px] py-8 sm:py-10 lg:py-7",
-				children
-			})]
-		})]
-	});
+	return (0, import_jsx_runtime.jsx)(ProductAuthLayout, { Logo, children });
 }
 //#endregion
 export { hasAccountSetup as a, AuthLayout as i, AccountNotices as n, AccountSetup as r, ACCOUNT_NOTICE_VERSION as t };

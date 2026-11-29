@@ -5,6 +5,7 @@ export { CommunityDirectory, CommunityCards, PublicAthleteProfile } from "../pro
 import { BadgeCollection, BadgeAdmin } from "../badges/badges.jsx";
 export { BadgeCollection } from "../badges/badges.jsx";
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { RouteArrow, RouteEmpty, RouteOpening } from '../public/editorial.jsx';
 import { supabase, useAuth, PageHero, Section, MediaImage } from "@laes/runtime";
 
 import { PeopleAccess, TournamentWorkspace, loadModalityAccess } from "../admin/workspace.jsx";
@@ -80,11 +81,17 @@ function TeamMembers({ members = [] }) {
   </div>;
 }
 function TeamCard({ team }) {
+  const href = `/equipes/${team.slug}`;
+  const vacancyCount = team.starter_vacancies + team.reserve_vacancies;
   return <article className="lt-team-card">
-    <a className="lt-team-cover" href={`/equipes/${team.slug}`}><MediaImage src={team.logo_url} alt={`Escudo ${team.name}`} className="lt-team-image" /><span><Pill>{team.modality_name}</Pill>{team.roster_format !== "padrao" && <Pill>{team.format_label}</Pill>}</span></a>
-    <div className="lt-card-body"><div className="lt-row"><h2>{team.name}</h2><Pill red>{team.starter_vacancies + team.reserve_vacancies > 0 ? "Recrutando" : "Elenco completo"}</Pill></div>
-      <p className="lt-muted">{team.category || "Equipe LAES"} · {team.captain_nick ? `Capitão: ${team.captain_nick}` : "Capitão a definir"}</p><TeamMembers members={team.members} /><Capacity team={team} />
-      <a className="lt-link" href={`/equipes/${team.slug}`}>Conhecer a equipe e participar <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+    <div className="lt-team-cover" aria-hidden="true"><MediaImage src={team.logo_url} alt="" className="lt-team-image" /></div>
+    <div className="lt-card-body">
+      <div className="lt-row"><p className="lt-muted">{team.modality_name}{team.roster_format !== 'padrao' && ` · ${team.format_label}`}</p><span className="lpx-result-meta">{vacancyCount > 0 ? 'Recrutando' : 'Elenco completo'}</span></div>
+      <h2><a href={href}>{team.name}</a></h2>
+      <p className="lt-muted">{team.category || 'Equipe LAES'} · {team.captain_nick ? `Capitão: ${team.captain_nick}` : 'Capitão a definir'}</p>
+      <TeamMembers members={team.members} />
+      <dl className="lpx-roster-facts"><div><dt>Vagas de titular</dt><dd>{team.starter_vacancies} de {team.starter_slots}</dd></div><div><dt>Vagas de reserva</dt><dd>{team.reserve_vacancies} de {team.reserve_slots}</dd></div></dl>
+      <a className="lpx-link" href={href} aria-label={`Conhecer ${team.name} e participar`}>Ver elenco<RouteArrow /></a>
     </div>
   </article>;
 }
@@ -96,15 +103,17 @@ export function Teams({ vacanciesOnly = false }) {
   const q = useLoader(publicData), [modality, setModality] = useState(""), [format, setFormat] = useState("");
   const data = q.data;
   const teams = data?.teams.filter(t => (!modality || t.modality_id === modality) && (!format || t.roster_format === format) && (!vacanciesOnly || t.starter_vacancies + t.reserve_vacancies > 0)) || [];
-  return <div className="lt-portal"><PageHero eyebrow="Nossa cidade. Nossa liga." title={vacanciesOnly ? "Seu próximo time está aqui." : "Equipes em formação."}>Encontre sua modalidade, escolha sua posição e faça parte do próximo capítulo da LAES.</PageHero><Section>
+  return <div className="lt-portal lpx-view lpx-team-directory"><RouteOpening className="lpx-ink" title={vacanciesOnly ? 'Vagas nos elencos' : 'Equipes da LAES'} media={data && <div className="lpx-team-summary"><div><strong>{data.teams.length}</strong><span>equipes da liga</span></div><div><strong>{data.teams.reduce((n,t) => n+t.starter_vacancies,0)}</strong><span>vagas de titular</span></div><div><strong>{data.teams.reduce((n,t) => n+t.reserve_vacancies,0)}</strong><span>vagas de reserva</span></div></div>}>
+    <p>Encontre elencos por modalidade, consulte as vagas e conheça quem joga pela liga.</p>
+  </RouteOpening><section className="laes-frame lpx-section" aria-label="Diretório de equipes">
     {q.loading ? <Waiting /> : q.error ? <Notice error>{q.error}</Notice> : <>
-      <div className="lt-summary"><div><strong>{data.teams.length}</strong><span>equipes da liga</span></div><div><strong>{data.teams.reduce((n,t) => n+t.starter_vacancies,0)}</strong><span>vagas de titular</span></div><div><strong>{data.teams.reduce((n,t) => n+t.reserve_vacancies,0)}</strong><span>vagas de reserva</span></div></div>
       <TeamFilters data={data} {...{ modality, setModality, format, setFormat }} />
+      <p className="lpx-result-meta" aria-live="polite">{teams.length === 1 ? '1 equipe encontrada' : `${teams.length} equipes encontradas`}</p>
       <div className="lt-team-grid">{teams.map(team => <TeamCard key={team.id} team={team} />)}</div>
-      {!teams.length && <Notice>Nenhuma equipe com esse filtro por enquanto. Novas equipes são criadas pela administração.</Notice>}
+      {!teams.length && <RouteEmpty>Nenhuma equipe encontrada. Experimente selecionar outra modalidade.</RouteEmpty>}
       <div className="lt-explainer"><strong>Do pedido ao primeiro treino</strong><p>O capitão solicita a equipe e recebe aprovação da administração. Os atletas pedem uma vaga ou aceitam um convite pelo portal. Titulares e reservas contam separadamente.</p><p>EA FC: Individual com 1 titular e 1 reserva; Pro Clubs com 11 titulares e 5 reservas.</p></div>
     </>}
-  </Section></div>;
+  </section></div>;
 }
 export function Vacancies() {
   useEffect(() => { window.location.replace("/equipes" + window.location.search + window.location.hash); }, []);
@@ -146,11 +155,20 @@ export function TeamDetail({ slug }) {
   if (!q.data) return <div className="lt-portal"><Section>{q.error ? <Notice error>{q.error}</Notice> : <Waiting />}</Section></div>;
   const team = q.data.teams.find(t => t.slug === slug);
   if (!team) return <div className="lt-portal"><Section><Notice>Equipe não encontrada.</Notice><a href="/equipes">Voltar às equipes</a></Section></div>;
-  return <div className="lt-portal"><PageHero eyebrow={team.modality_name} title={team.name}>{team.description || "Uma equipe da nossa cidade, pronta para construir sua história."}</PageHero><Section>
-    <div className="lt-detail-grid"><div><div className="lt-panel"><div className="lt-row"><Pill>{team.category || "Equipe LAES"}</Pill><Pill>{team.format_label}</Pill></div><Capacity team={team} /><p>{team.captain_nick ? `Capitão: ${team.captain_nick}` : "Esta equipe está procurando seu capitão. A aprovação é feita pela administração da Liga."}</p></div>
-      <div className="lt-panel"><h2>Nosso elenco</h2>{!members.data?.length ? <p className="lt-muted">Elenco em formação. Os atletas aparecerão aqui depois da aprovação do pedido ou da aceitação do convite.</p> : <ul className="lt-list">{members.data.map(m => <li key={m.id}><strong>{m.display_name}</strong><span>{SLOT[m.member_type] || m.member_type}{m.role_name ? ` · ${m.role_name}` : ""}</span>{m.is_captain && <Pill red>Capitão</Pill>}</li>)}</ul>}</div>
-    </div><RequestForm team={team} roles={q.data.roles.filter(r => r.modality_id === team.modality_id)} /></div>
-  </Section></div>;
+  return <div className="lt-portal lpx-view lpx-team-detail">
+    <RouteOpening className="lpx-ink" label={team.modality_name} title={team.name} media={team.logo_url && <div className="lpx-team-emblem"><MediaImage src={team.logo_url} alt={`Escudo ${team.name}`} /></div>}>
+      {team.description && <p>{team.description}</p>}
+      <nav className="lpx-intra" aria-label="Seções da equipe"><a href="#elenco">Elenco e vagas</a><a href="#participar">Participar da equipe</a></nav>
+    </RouteOpening>
+    <section className="laes-frame lpx-section" aria-label="Elenco e participação">
+      <div className="lt-detail-grid"><div id="elenco">
+        <div className="lpx-section-head"><h2>Nosso elenco</h2><span>{team.category || 'Equipe LAES'}{team.format_label ? ` · ${team.format_label}` : ''}</span></div>
+        <Capacity team={team} />
+        <p className="lt-muted">{team.captain_nick ? `Capitão: ${team.captain_nick}` : 'Capitão a definir. A aprovação é feita pela administração da Liga.'}</p>
+        {members.error ? <Notice error>{members.error}</Notice> : members.loading ? <p className="lpx-empty" role="status">Carregando integrantes…</p> : !members.data?.length ? <RouteEmpty>Elenco em formação. Os atletas aparecem aqui depois da aprovação do pedido ou da aceitação do convite.</RouteEmpty> : <ul className="lt-list">{members.data.map(m => <li key={m.id}><strong>{m.display_name}</strong><span>{SLOT[m.member_type] || m.member_type}{m.role_name ? ` · ${m.role_name}` : ''}</span>{m.is_captain && <Pill red>Capitão</Pill>}</li>)}</ul>}
+      </div><div id="participar"><RequestForm team={team} roles={q.data.roles.filter(r => r.modality_id === team.modality_id)} /></div></div>
+    </section>
+  </div>;
 }
 
 function WhatsApp({ value }) { return value ? <a className="lt-whatsapp" href={`https://wa.me/${value.replace(/\D/g,"")}`} target="_blank" rel="noreferrer">Conversar no WhatsApp ↗</a> : <span className="lt-muted">Contato não compartilhado</span>; }
@@ -407,9 +425,16 @@ function TeamWorkspace({ adminPage = false, Legacy }) {
   }
   const scopes=new Set(access.data?.userId===auth.user.id?access.data.rows.map(row=>row.modality_id):[]);
   if(adminPage&&!s.is_admin&&!access.error&&scopes.size){
-    return <div className="lt-portal"><Section><header className="lt-admin-heading"><h1>Gestão de modalidade</h1><p>Cadastre e publique campeonatos das modalidades atribuídas à sua conta.</p></header>
-      <TournamentWorkspace key={auth.user.id} load={useLoader} modalities={d.modalities.filter(modality=>scopes.has(modality.id))} />
-    </Section></div>;
+    return <div className="lt-portal laes-product-page laes-admin-page">
+      <div className="laes-manager-workbench">
+        <header className="lt-admin-heading laes-admin-masthead">
+          <p className="laes-product-kicker">LAES <span aria-hidden="true">/</span> Operações da Liga</p>
+          <h1>Gestão de modalidade</h1>
+          <p>Organize campeonatos das modalidades atribuídas à sua conta.</p>
+        </header>
+        <TournamentWorkspace key={auth.user.id} load={useLoader} modalities={d.modalities.filter(modality=>scopes.has(modality.id))} />
+      </div>
+    </div>;
   }
   if(adminPage&&!s.is_admin)return <div className="lt-portal"><Section><Notice error>A criação de equipes e a aprovação de capitães são exclusivas da administração da Liga.</Notice><a href="/painel" className="lt-link">Gerenciar minha equipe no painel</a></Section></div>;
   const tabs=[['teams','Minhas equipes'],['community','Comunidade'],['profile','Minha ficha'],['legacy','Perfil e atividades']];
@@ -435,7 +460,7 @@ function TeamWorkspace({ adminPage = false, Legacy }) {
       <div className="lt-panel"><h2>Meus pedidos</h2>{s.requests.length?s.requests.map(r=><article key={r.id} className="lt-request"><div className="lt-row"><h3>{r.name}</h3><Pill>{STATUS[r.status]}</Pill></div><p>{r.kind==='captain'?'Capitania':SLOT[r.member_type]}{r.role_name?' · '+r.role_name:''}</p>{r.status==='pending'&&<Button secondary disabled={busy} onClick={()=>run('cancel_request',{id:r.id},'Pedido cancelado.')}>Cancelar pedido</Button>}</article>):<p className="lt-muted">Quando você pedir uma vaga ou capitania, a análise aparecerá aqui.</p>}</div>
     </>}
   </>;
-  if (adminPage) return <div className="lt-portal"><AdminNavigation section={tab} navigate={navigateAdmin}>{content}</AdminNavigation></div>;
+  if (adminPage) return <div className="lt-portal laes-product-page laes-admin-page"><AdminNavigation section={tab} navigate={navigateAdmin}>{content}</AdminNavigation></div>;
   return <div className="lt-portal">
     <nav className="lt-tabs" aria-label="Meu portal">{tabs.map(([id,label])=><button key={id} type="button" aria-pressed={tab===id} onClick={()=>{setTab(id);setNotice("");}}>{label}</button>)}</nav>
     {tab === "legacy" ? <Legacy /> : <><PageHero eyebrow="Alfenas joga junto" title="Sua comunidade. Seu próximo time.">Convites, vagas, posições e contato para transformar uma conexão em equipe.</PageHero><Section>{content}</Section></>}

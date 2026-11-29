@@ -33,6 +33,9 @@ for(const [entry,browserFile,serverFile] of [
  ['features/live/live.jsx','laes-live-feature-20261112-badge-art-v2.js','laes-live-feature-20261112.mjs'],
  ['features/navigation/header.jsx','laes-site-header-20261117.js','laes-site-header-20261117.mjs'],
  ['features/home/home.jsx','laes-home-page.js','laes-home-page.mjs'],
+ ['features/home/join.jsx','laes-join-page.js','laes-join-page.mjs'],
+ ['features/public/editorial.jsx','laes-public-editorial.js','laes-public-editorial.mjs'],
+ ['features/product/surfaces.jsx','laes-product-surfaces.js','laes-product-surfaces.mjs'],
  ['features/about/teams.jsx','laes-about-teams-20261117.js','laes-about-teams-20261117.mjs'],
 ]){
  const result=await build({entryPoints:[entry],bundle:true,write:false,format:'esm',jsx:'automatic',external:['react','react/jsx-runtime','@laes/runtime'],logLevel:'silent'});
@@ -51,7 +54,15 @@ for(const [source,target] of [
  ['features/profiles/profiles.css','laes-community-profiles-20261114.css'],
  ['features/loading/loading.css','laes-loading-20261114.css'],
 ])cpSync(source,'.output/public/assets/'+target);
-const publicStyles = ['features/design-system/tokens.css', 'features/navigation/public-header.css', 'features/about/teams.css', 'features/home/home.css'];
+const publicStyles = [
+ 'features/design-system/tokens.css',
+ 'features/navigation/public-header.css',
+ 'features/about/teams.css',
+ 'features/home/home.css',
+ 'features/design-system/public-routes.css',
+ 'features/design-system/community-routes.css',
+ 'features/product/product.css',
+];
 writeFileSync('.output/public/assets/laes-header-20261117.css', publicStyles.map(file => readFileSync(file, 'utf8')).join('\n'));
 cpSync('features/tournaments/agenda.js','.output/public/assets/campeonatos-modalidades-20261115-v1.js');
 

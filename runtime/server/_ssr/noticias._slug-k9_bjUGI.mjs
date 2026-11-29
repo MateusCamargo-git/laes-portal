@@ -1,3 +1,4 @@
+import { ArticleEditorial } from "./laes-public-editorial.mjs";
 import { r as supabase } from "./backend-mB6vbMUi.mjs";
 import { p as require_jsx_runtime } from "../_libs/@radix-ui/react-avatar+[...].mjs";
 import { b as Link } from "../_libs/@tanstack/react-router+[...].mjs";
@@ -156,36 +157,7 @@ function Article() {
 	if (q.isError) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorNote, { error: q.error }) });
 	if (q.isPending) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Loading, {});
 	if (!q.data) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { title: "Notícia não encontrada" }) });
-	const n = q.data;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageHero, {
-		title: n.title,
-		eyebrow: newsCategoryLabel[n.category],
-		children: n.excerpt
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, {
-		className: "max-w-4xl",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mb-6 text-sm text-muted-foreground",
-				children: formatDateLong(n.published_at)
-			}),
-			n.cover_url && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaImage, {
-				className: "mb-8 w-full",
-				src: n.cover_url === "/images/news/primeiro-retrato.svg" ? "/images/news/primeiro-retrato-editorial.png" : n.cover_url,
-				alt: ""
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("article", {
-				className: "space-y-6 text-lg leading-relaxed",
-				children: n.body.split("\n\n").map((p, i) => p.startsWith("## ") ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "pt-5 text-3xl font-bold",
-					children: p.slice(3)
-				}, i) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "whitespace-pre-wrap text-foreground/80",
-					children: p
-				}, i))
-			}),
-			n.slug === "alfenas-ja-estava-em-jogo" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurveyHighlights, {})
-		]
-	})] });
+	return (0, import_jsx_runtime.jsx)(ArticleEditorial, { story: q.data, categories: newsCategoryLabel, SurveyHighlights });
 }
 //#endregion
 export { Article as component };
