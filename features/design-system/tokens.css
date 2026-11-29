@@ -1,0 +1,52 @@
+/* LAES — color roles, rhythm, and interaction shared by the new public shell. */
+@font-face {
+  font-family: "LAES Chakra Petch";
+  src: url("/fonts/ChakraPetch-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LAES Chakra Petch";
+  src: url("/fonts/ChakraPetch-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --laes-red: #a21f25;
+  --laes-red-deep: #8d1e1d;
+  --laes-orange: #e08821;
+  --laes-black: #000;
+  --laes-white: #fff;
+  --laes-paper: #eceadb;
+  --laes-canvas: #f7f6ee;
+  --laes-ink-soft: #555044;
+  --laes-rule: #cdc8b6;
+  --laes-display: "LAES Chakra Petch", "Chakra Petch", system-ui, sans-serif;
+  --laes-body: system-ui, sans-serif;
+  --laes-gutter: clamp(18px, 4vw, 64px);
+  --laes-frame: 1328px;
+  --laes-section: clamp(40px, 6vw, 82px);
+  --laes-fast: 160ms;
+  --laes-ease: cubic-bezier(.2,.75,.25,1);
+  --laes-focus-light: var(--laes-red-deep);
+  --laes-focus-dark: var(--laes-orange);
+}
+.laes-frame { width: min(var(--laes-frame), calc(100% - var(--laes-gutter) * 2)); margin-inline: auto; }
+.laes-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 46px; padding: 9px 15px; border: 1px solid transparent;
+  background: var(--laes-red); color: var(--laes-white);
+  font: 700 15px/1.25 var(--laes-display); text-decoration: none;
+  transition: background-color var(--laes-fast), transform var(--laes-fast) var(--laes-ease);
+}
+.laes-action:hover { background: var(--laes-red-deep); }
+.laes-action:active { transform: translateY(1px); }
+.laes-action svg { flex: 0 0 auto; transition: transform var(--laes-fast) var(--laes-ease); }
+@media (hover: hover) { .laes-action:hover svg { transform: translateX(3px); } }
+.laes-action:focus-visible, .laes-home a:focus-visible, .laes-home button:focus-visible {
+  outline: 2px solid var(--laes-focus-light); outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .laes-action, .laes-action svg { transition: none; }
+  .laes-action:active, .laes-action:hover svg { transform: none; }
+}
