@@ -104,7 +104,7 @@ export function HomePage({ mods, teams, tournaments, news, ModalityLogo, Communi
     </section>
 
     <section className="home-city" aria-labelledby="laes-city-title">
-      <div className="home-city-photo"><img src="/images/about/alfenas.jpg" width="1700" height="780" loading="lazy" decoding="async" alt="Vista da cidade de Alfenas, Minas Gerais" /></div>
+      <div className="home-city-photo"><img src="/images/home/alfenas-territorio.jpg" width="960" height="458" loading="lazy" decoding="async" alt="Vista da cidade de Alfenas, Minas Gerais" /></div>
       <div className="home-city-copy">
         <h2 id="laes-city-title">Aqui é Alfenas.</h2>
         <p>A liga nasceu para juntar quem joga na cidade e abrir espaço para novas equipes no cenário competitivo.</p>

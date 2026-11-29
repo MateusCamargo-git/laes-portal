@@ -72,6 +72,8 @@ const fixture={"teams": [{"id": "00000000-0000-4000-8000-000000000011", "name": 
    assert.equal(await next.getAttribute('aria-selected'),'true');
    await p.getByRole('heading',{name:'Minha equipe',exact:true,level:1}).waitFor();
    await tablist.getByRole('tab',{name:'Configurações',exact:true}).waitFor();
+   const masthead=await p.locator('.laes-athlete-masthead').boundingBox();
+   assert(masthead && masthead.x>=12 && masthead.x+masthead.width<=width-12, 'Athlete masthead keeps side margins');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   }
  }
