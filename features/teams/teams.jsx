@@ -1,3 +1,4 @@
+import { normalizeBrawlTag, BrawlTagInput } from './brawl-tag.jsx';
 import { AdminNavigation, AdminOverview, adminPages, readAdminSection } from "../admin/navigation.jsx";
 import {LeagueLoading} from "../loading/loading.jsx";
 import { AthleteStats, CommunityCards } from "../profiles/community.jsx";
@@ -443,9 +444,56 @@ function TeamWorkspace({ adminPage = false, Legacy }) {
   </div>;
 }
 export function Portal({ Legacy }) {
+  const auth = useAuth();
   useEffect(()=>{const params=new URLSearchParams(location.search),incoming=params.get('convite');if(incoming&&/^[a-f0-9]{64}$/.test(incoming)){sessionStorage.setItem('laes-team-link',incoming);params.delete('convite');history.replaceState(history.state,'',location.pathname+(params.toString()?'?'+params:''));}},[]);
-  return <Legacy AthleteRegistration={AthleteRegistration} AthleteTeamSection={AthleteTeamSection} AthleteProfile={AthleteProfile} />;
+  const panel = <Legacy AthleteRegistration={AthleteRegistration} AthleteTeamSection={AthleteTeamSection} AthleteProfile={AthleteProfile} />;
+  return auth.user?.id && auth.profile?.athlete_registered_at
+    ? <BrawlTagGate key={auth.user.id} userId={auth.user.id}>{panel}</BrawlTagGate>
+    : panel;
 }
+function BrawlTagGate({ userId, children }) {
+  const [tag, setTag] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const games = useLoader(async () => {
+    const result = await supabase.from('athlete_games').select('modality_id,game_nick,modalities(slug)').eq('user_id', userId);
+    if (result.error) throw result.error;
+    return result.data;
+  }, [userId]);
+  const brawl = games.data?.find(game => game.modalities?.slug === 'brawl-stars');
+  if (saved) return children;
+  if (games.loading) return <Section><Waiting/></Section>;
+  if (games.error) return <Section><div className="lt-portal"><Notice error>Não foi possível conferir suas modalidades.</Notice><Button secondary onClick={games.reload}>Tentar novamente</Button></div></Section>;
+  if (!brawl || normalizeBrawlTag(brawl.game_nick)) return children;
+
+  async function save(event) {
+    event.preventDefault();
+    const normalized = normalizeBrawlTag(tag);
+    if (!normalized) { setError('Confira a Player Tag. Ela começa com # e aparece no seu perfil do jogo.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      const result = await supabase.from('athlete_games').update({ game_nick: normalized })
+        .eq('user_id', userId).eq('modality_id', brawl.modality_id).select('game_nick').single();
+      if (result.error || result.data?.game_nick !== normalized) throw new Error('Save failed');
+      setSaved(true);
+    } catch {
+      setError('Não foi possível salvar sua Player Tag. Tente novamente.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <Section><div className="lt-portal"><form className="lt-panel" onSubmit={save}>
+    <h1>Adicione sua Player Tag do Brawl Stars</h1>
+    <p className="lt-muted">Salve sua tag para continuar para o painel.</p>
+    <BrawlTagInput value={tag} onChange={setTag} disabled={busy}/>
+    <Notice error>{error}</Notice>
+    <button className="lt-button" type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar e continuar'}</button>
+  </form></div></Section>;
+}
+
 export function Admin({ Legacy }) { return <TeamWorkspace adminPage Legacy={Legacy} />; }
 
 // Included in teams.jsx so team management uses the same RPC and permissions.
@@ -494,7 +542,7 @@ function AthleteProfile({onEdit}) {
         {game.rank && <p>Rank informado <Pill>{game.rank}</Pill></p>}
         {game.game_nick && <p>{game.modalities?.slug === 'brawl-stars' && game.game_nick.startsWith('#') ? 'Player Tag' : 'Nick no jogo'} <strong>{game.game_nick}</strong></p>}
         {game.modalities?.slug === 'brawl-stars' && (
-         /^#[0289PYLQGRJCUV]{3,15}$/i.test(game.game_nick?.trim() || '')
+         normalizeBrawlTag(game.game_nick)
           ? <BrawlPlayerStats key={game.game_nick} tag={game.game_nick.trim()}/>
           : <p>Adicione a Player Tag do Brawl Stars em Configurações para consultar os troféus.</p>
         )}
