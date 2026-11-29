@@ -49,10 +49,10 @@
   display: grid;
   grid-template-columns: minmax(0, 208px) minmax(0, 1fr);
   gap: var(--product-column-gap);
-  width: calc(100% - var(--product-shell-inset) - var(--product-shell-inset));
+  width: 100%;
   max-width: 1320px;
   margin-inline: auto;
-  padding-block: clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 4vw, 64px) var(--product-shell-inset);
   align-items: start;
 }
 .laes-athlete-masthead {
