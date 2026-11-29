@@ -466,7 +466,49 @@ function AthleteTeamSection({section='teams'}) {
 }
 function AthleteProfile({onEdit}) {
  const auth=useAuth(),p=auth.profile||{},games=useLoader(async()=>{const r=await supabase.from('athlete_games').select('modality_id,roles,rank,game_nick,modalities(name)').eq('user_id',auth.user.id);if(r.error)throw r.error;return r.data},[auth.user.id]);
- return <div className="lt-portal"><div className="lt-row"><div><p className="lt-eyebrow">Seu perfil de atleta</p><h2>Meu LAES ID</h2></div><Button secondary onClick={onEdit}>Editar em Configurações</Button></div><div className="lt-request"><div className="lt-row"><MediaImage src={p.avatar_url} alt={`Foto de ${p.nick}`} className="ar-avatar"/><div><h3>{p.nick}</h3><p className="lt-muted">{[p.city,p.state].filter(Boolean).join(' · ')}</p></div><Pill>Na comunidade</Pill></div>{p.bio&&<p className="lt-message">{p.bio}</p>}{p.availability&&<p>Horários: {p.availability}</p>}<AthleteStats games={games.data || []} loading={games.loading} error={games.error}><Notice error>{games.error}</Notice>{games.loading?<Waiting/>:!games.error&&!games.data?.length?<p className="lt-muted">Cadastre uma modalidade em Configurações para preencher seu LAES Stats.</p>:games.data?.map(g=><div key={g.modality_id} className="lt-request"><h4>{g.modalities?.name}</h4><p>{g.roles.join(' · ')}</p>{g.rank&&<p>Rank informado: <Pill>{g.rank}</Pill></p>}{g.game_nick&&<p>Nick no jogo: {g.game_nick}</p>}</div>)}</AthleteStats><a className="lt-link" href={`/atletas/${encodeURIComponent(p.nick||'')}`}>Ver meu perfil público →</a>{p.twitch_channel&&<div className="lv-profile-channel"><div><span>Seu canal na comunidade</span><br/><a href={`https://www.twitch.tv/${encodeURIComponent(p.twitch_channel)}`} target="_blank" rel="noopener noreferrer">twitch.tv/{p.twitch_channel} ↗</a></div><a href="/ao-vivo">Ver a LAES AO VIVO →</a></div>}</div><BadgeCollection nick={p.nick}/><AthleteVacancies games={games.data||[]}/></div>;
+ return (
+  <div className="lt-portal ap-profile">
+   <header className="ap-profile-header">
+    <div className="ap-profile-identity">
+     <MediaImage src={p.avatar_url} alt="" className="ar-avatar"/>
+     <div>
+      <h2>Meu LAES ID</h2>
+      <p className="ap-profile-nick">{p.nick}</p>
+      {(p.city || p.state) && <p className="lt-muted">{[p.city,p.state].filter(Boolean).join(' · ')}</p>}
+     </div>
+    </div>
+    <div className="ap-profile-actions">
+     <Button secondary onClick={onEdit}>Editar perfil</Button>
+     {p.nick && <a className="lt-link" href={`/atletas/${encodeURIComponent(p.nick)}`}>Ver perfil público →</a>}
+    </div>
+   </header>
+   <AthleteStats games={games.data || []} loading={games.loading} error={games.error}>
+    <Notice error>{games.error}</Notice>
+    {games.loading ? <Waiting/> : !games.error && (games.data?.length ? (
+     <ul className="ap-game-grid">
+      {games.data.map(game=>(
+       <li key={game.modality_id} className="ap-game-card">
+        <h3>{game.modalities?.name || 'Modalidade'}</h3>
+        {game.roles?.length > 0 && <p>{game.roles.join(' · ')}</p>}
+        {game.rank && <p>Rank informado <Pill>{game.rank}</Pill></p>}
+        {game.game_nick && <p>Nick no jogo <strong>{game.game_nick}</strong></p>}
+       </li>
+      ))}
+     </ul>
+    ) : <p className="lt-muted">Adicione uma modalidade em Configurações para preencher seu LAES Stats.</p>)}
+   </AthleteStats>
+   <AthleteVacancies games={games.data || []}/>
+   {(p.bio || p.availability || p.twitch_channel) && (
+    <section className="pc-info ap-profile-details">
+     <h3>Sobre mim</h3>
+     {p.bio && <p>{p.bio}</p>}
+     {p.availability && <p><strong>Horários para jogar</strong> {p.availability}</p>}
+     {p.twitch_channel && <div className="ap-profile-actions"><a className="lt-link" href={`https://www.twitch.tv/${encodeURIComponent(p.twitch_channel)}`} target="_blank" rel="noopener noreferrer">Meu canal na Twitch ↗</a><a className="lt-link" href="/ao-vivo">LAES AO VIVO →</a></div>}
+    </section>
+   )}
+   <BadgeCollection nick={p.nick}/>
+  </div>
+ );
 }
 function AthleteVacancies({games}) {
  const q=useLoader(async()=>{const r=await supabase.from('team_roster_status').select('*').order('sort').order('name');if(r.error)throw r.error;return r.data},[]);
