@@ -1,37 +1,37 @@
 name: Validar portal LAES
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
+    branches: [main, develop]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
+    name: Build e testes isolados
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LAES_ENV: test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - name: Testar fluxos de autenticação no navegador
-        run: |
-          PORT=3023 node .output/server/index.mjs &
-          server_pid=$!
-          trap 'kill "$server_pid"' EXIT
-          for attempt in {1..20}; do
-            if curl -fsS http://127.0.0.1:3023/auth -o /dev/null; then break; fi
-            sleep 1
-          done
-          node test/browser-auth.mjs
+      - run: npm run test:browser
+      - name: Validar pacote de produção sem executá-lo
+        run: npm run build
+        env:
+          LAES_ENV: production
       - uses: actions/upload-artifact@v4
         with:
-          name: laes-nitro-build
+          name: laes-nitro-production-${{ github.sha }}
           path: .output/
           include-hidden-files: true
           if-no-files-found: error

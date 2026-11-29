@@ -1,5 +1,4 @@
-const PROJECT_URL='https://txwxodscfnbsgltmrfjz.supabase.co';
-const PUBLISHABLE_KEY='sb_publishable_oweYXPxsQfXywyzsGOJBVg_-8tUjtQ7';
+import supabase from './laes-supabase.mjs';
 const LOGIN=/^[a-z0-9_]{1,25}$/;
 export function createLiveService({env=process.env,fetcher=globalThis.fetch,now=Date.now,logger=console,loadChannels}={}){
  let token=null,tokenUntil=0,cache=null,cacheUntil=0,inflight=null;
@@ -9,7 +8,7 @@ export function createLiveService({env=process.env,fetcher=globalThis.fetch,now=
   const r=await endpoint('https://id.twitch.tv/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:env.TWITCH_CLIENT_ID,client_secret:env.TWITCH_CLIENT_SECRET,grant_type:'client_credentials'})});
   if(!r.ok)throw Object.assign(Error('Twitch authorization unavailable'),{code:'twitch_auth',upstreamStatus:r.status});const data=await r.json();if(typeof data.access_token!=='string'||!Number.isFinite(data.expires_in)||data.expires_in<=0)throw Error('Invalid Twitch authorization');token=data.access_token;tokenUntil=now()+Math.max(1,data.expires_in-60)*1000;return token;
  }
- async function channels(){if(loadChannels)return loadChannels();const r=await endpoint((env.LAES_SUPABASE_URL||PROJECT_URL)+'/rest/v1/rpc/get_laes_streamer_channels',{method:'POST',headers:{apikey:env.LAES_SUPABASE_PUBLISHABLE_KEY||PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Object.assign(Error('Community directory unavailable'),{code:'community_directory',upstreamStatus:r.status});const data=await r.json();if(!Array.isArray(data))throw Error('Invalid community directory');return data;}
+ async function channels(){if(loadChannels)return loadChannels();if(!env.LAES_SUPABASE_URL||!env.LAES_SUPABASE_PUBLISHABLE_KEY)throw Object.assign(Error('Supabase configuration is missing'),{publicStatus:'setup_required'});const r=await endpoint(env.LAES_SUPABASE_URL+'/rest/v1/rpc/get_laes_streamer_channels',{method:'POST',headers:{apikey:env.LAES_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Object.assign(Error('Community directory unavailable'),{code:'community_directory',upstreamStatus:r.status});const data=await r.json();if(!Array.isArray(data))throw Error('Invalid community directory');return data;}
  async function streamsFor(logins,retried=false){const access=await getToken(),url=new URL('https://api.twitch.tv/helix/streams');url.searchParams.set('first','100');for(const login of logins)url.searchParams.append('user_login',login);const r=await endpoint(url,{headers:{'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+access}});
   if(r.status===401&&!retried){token=null;tokenUntil=0;return streamsFor(logins,true)}
   if(!r.ok){const retry=r.status===429?Math.min(300000,Math.max(45000,Number(r.headers.get('Ratelimit-Reset'))*1000-now()||60000)):15000;throw Object.assign(Error('Twitch streams unavailable'),{retry,code:'twitch_streams',upstreamStatus:r.status})}
@@ -26,5 +25,9 @@ export function createLiveService({env=process.env,fetcher=globalThis.fetch,now=
  }catch(error){logger.error?.(JSON.stringify({event:'laes_live_update_unavailable',code:error.code||error.publicStatus||'network',upstream_status:error.upstreamStatus||null}));cache={status:error.publicStatus||'unavailable',streams:[],registered_channels:0,checked_at:null};cacheUntil=now()+(error.retry||15000);return cache;}}
  return {async get(){if(cache&&now()<cacheUntil)return cache;if(inflight)return inflight;inflight=refresh().finally(()=>{inflight=null});return inflight;}};
 }
-const service=createLiveService();
+const service=createLiveService({env:{
+  ...process.env,
+  LAES_SUPABASE_URL:supabase.url,
+  LAES_SUPABASE_PUBLISHABLE_KEY:supabase.key,
+}});
 export async function handleLiveApi(request){const path=new URL(request.url).pathname;if(path!=='/api/laes-live')return null;if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Método não permitido.'},{status:405,headers:{Allow:'GET, HEAD'}});const data=await service.get();const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':data.status==='ready'?'public, max-age=10':'no-store','X-Content-Type-Options':'nosniff'};return new Response(request.method==='HEAD'?null:JSON.stringify(data),{status:200,headers});}

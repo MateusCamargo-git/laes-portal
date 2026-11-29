@@ -1,5 +1,8 @@
 import {handleLiveApi} from "./laes-live.mjs";
+import supabase from "./laes-supabase.mjs";
 export async function secureFetch(handler, request) {
+  const supabaseUrl = supabase.url;
+  const supabaseWsUrl = supabaseUrl.replace(/^https:/, 'wss:');
   const url = new URL(request.url);
   const original = /^\/vagas\/?$/.test(url.pathname)
     ? new Response(null, { status: 308, headers: { Location: "/equipes" + url.search } })
@@ -14,7 +17,7 @@ export async function secureFetch(handler, request) {
     "default-src 'self'", "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com", "img-src 'self' https: data: blob:",
-    "connect-src 'self' https://txwxodscfnbsgltmrfjz.supabase.co wss://txwxodscfnbsgltmrfjz.supabase.co",
+    `connect-src 'self' ${supabaseUrl} ${supabaseWsUrl}`,
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join("; "));
   const pathname = new URL(request.url).pathname;
