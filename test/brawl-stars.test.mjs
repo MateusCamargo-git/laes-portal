@@ -19,7 +19,13 @@ test('coalesces lookups, encodes the tag, and returns only game stats', async ()
       calls++;
       assert.equal(url, 'https://api.brawlstars.com/v1/players/%232PYL');
       assert.equal(options.headers.Authorization, 'Bearer synthetic-token');
-      return Response.json({ tag: '#2PYL', name: 'Atleta', trophies: 2100, highestTrophies: 2200, '3vs3Victories': 70 });
+      return Response.json({ tag: '#2PYL', name: 'Atleta', trophies: 2100, highestTrophies: 2200, '3vs3Victories': 70, brawlers: [
+        { id: 16000001, name: 'Colt', trophies: 180, power: 8 },
+        { id: 16000000, name: 'Shelly', trophies: 300 },
+        { id: 16000002, name: 'Bull', trophies: 120 },
+        { id: 16000003, name: 'Brock', trophies: 180 },
+        { id: 16000004, name: 'Rico', trophies: null },
+      ] });
     },
     now: () => 0,
   });
@@ -27,7 +33,11 @@ test('coalesces lookups, encodes the tag, and returns only game stats', async ()
   for (const response of responses) {
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
-      name: 'Atleta', trophies: 2100, highestTrophies: 2200, wins3v3: 70, checkedAt: '1970-01-01T00:00:00.000Z',
+      name: 'Atleta', trophies: 2100, highestTrophies: 2200, wins3v3: 70, topBrawlers: [
+        { id: 16000000, name: 'Shelly', trophies: 300 },
+        { id: 16000001, name: 'Colt', trophies: 180 },
+        { id: 16000003, name: 'Brock', trophies: 180 },
+      ], checkedAt: '1970-01-01T00:00:00.000Z',
     });
   }
   assert.equal((await handle(request('#2PYL'))).status, 200);

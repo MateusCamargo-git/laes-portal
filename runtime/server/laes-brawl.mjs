@@ -31,9 +31,15 @@ export function createBrawlHandler({ env = process.env, fetcher = globalThis.fet
         ![player.trophies, player.highestTrophies, wins3v3].every(value => Number.isSafeInteger(value) && value >= 0)) {
       throw new Error('Resposta inválida');
     }
+    const topBrawlers = (Array.isArray(player.brawlers) ? player.brawlers : [])
+      .filter(brawler => Number.isSafeInteger(brawler?.id) && brawler.id > 0 &&
+        typeof brawler.name === 'string' && Number.isSafeInteger(brawler.trophies) && brawler.trophies >= 0)
+      .sort((a, b) => b.trophies - a.trophies || a.id - b.id)
+      .slice(0, 3)
+      .map(({ id, name, trophies }) => ({ id, name, trophies }));
     return { status: 200, data: {
       name: player.name, trophies: player.trophies, highestTrophies: player.highestTrophies,
-      wins3v3, checkedAt: new Date(now()).toISOString(),
+      wins3v3, topBrawlers, checkedAt: new Date(now()).toISOString(),
     } };
   }
 
