@@ -1,4 +1,3 @@
-import { AthleteDashboardHome, AthleteHeading, AthleteNavigation, useAthleteNavigationOrientation } from "./laes-product-surfaces.mjs";
 import {CommunityDirectory} from "./laes-team-feature-20261111-v1.mjs";
 import { r as __toESM } from "../_runtime.mjs";
 import { r as supabase } from "./backend-mB6vbMUi.mjs";
@@ -1319,32 +1318,319 @@ function Portal({AthleteRegistration,AthleteTeamSection,AthleteProfile}) {
 			await qc.invalidateQueries({ queryKey: ["athlete-portal"] });
 		}
 	}
-	const orientation = useAthleteNavigationOrientation();
-	(0,import_react.useEffect)(()=>{if(!profile?.athlete_registered_at)return;const incoming=new URLSearchParams(location.search).get('convite');if((incoming&&/^[a-f0-9]{64}$/.test(incoming))||sessionStorage.getItem('laes-team-link'))setTab('invites');else if(sessionStorage.getItem('laes-team-intent'))setTab('activity')},[profile?.athlete_registered_at]);
 	if (!hasAccountSetup(user?.user_metadata)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthLayout, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AccountSetup, {}) });
+	(0,import_react.useEffect)(()=>{if(!profile?.athlete_registered_at)return;const incoming=new URLSearchParams(location.search).get('convite');if((incoming&&/^[a-f0-9]{64}$/.test(incoming))||sessionStorage.getItem('laes-team-link'))setTab('invites');else if(sessionStorage.getItem('laes-team-intent'))setTab('activity')},[profile?.athlete_registered_at]);
 	if (!profile?.athlete_registered_at) return (0,import_jsx_runtime.jsx)(AthleteRegistration, {});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortalPresence, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "laes-product-page laes-athlete-page",
+		className: "bg-[#F5F4EE] px-4 py-6 sm:px-6 lg:py-8",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tabs, {
 			value: tab,
 			onValueChange: setTab,
-			orientation,
-			className: "laes-athlete-dashboard",
-			children: [
-				(0, import_jsx_runtime.jsx)(AthleteHeading, { active: tab, avatar: AccountAvatar, name: profile?.nick || user?.user_metadata?.display_name || "Atleta" }),
-				(0, import_jsx_runtime.jsx)(AthleteNavigation, { List: TabsList, Trigger: TabsTrigger, isStaff, pendingInvites: q.data?.invites.filter(invite => invite.status === "pendente").length }),
-				(0, import_jsx_runtime.jsxs)("div", {
-					className: "laes-athlete-workbench",
-					children: [
-						(0, import_jsx_runtime.jsx)(CaptainAcceptance, {}),
-						(0, import_jsx_runtime.jsx)(TabsContent, {
-							value: "home",
-							children: q.isError ? (0, import_jsx_runtime.jsx)(ErrorNote, { error: q.error }) : q.isPending ? (0, import_jsx_runtime.jsx)(Loading, {}) :
-								(0, import_jsx_runtime.jsx)(AthleteDashboardHome, {
-									data: q.data, games, registered: profile?.onboarded, select: setTab, formatDate, memberLabel: memberTypeLabel,
-									community: (0, import_jsx_runtime.jsx)(CommunityPreview, { onOpen: () => setTab("community") })
+			className: "laes-athlete-dashboard mx-auto grid max-w-[1440px] items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				className: "rounded-3xl bg-black p-4 text-white lg:sticky lg:top-28",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-5 hidden border-b border-white/15 px-3 pb-5 lg:block",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[10px] font-bold uppercase tracking-[0.25em] text-[#E08821]",
+							children: "Área do jogador"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 text-xl font-bold",
+							children: "Sua base. Sua liga."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsList, {
+						"aria-label": "Navegação do painel",
+						className: "flex h-auto w-full justify-start gap-2 overflow-x-auto rounded-none bg-transparent p-0 lg:flex-col",
+						children: [
+							[
+								"home",
+								"Início",
+								LayoutDashboard
+							],
+							[
+								"community",
+								"Comunidade",
+								UsersRound
+							],
+							[
+								"team",
+								"Minha equipe",
+								Shield
+							],
+							[
+								"invites",
+								"Convites",
+								Mail
+							],
+							[
+								"activity",
+								"Atividade",
+								Bell
+							],
+							[
+								"profile",
+								"Meu perfil",
+								UserRound
+							],
+							
+							[
+								"account",
+								"Configurações",
+								Settings
+							]
+						].map(([value, label, Icon]) => {
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TabsTrigger, {
+								value: String(value),
+								className: "flex shrink-0 items-center justify-start gap-3 rounded-xl px-4 py-3 text-white/65 data-[state=active]:bg-[#E08821] data-[state=active]:text-black lg:w-full",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "size-4" }),
+									String(label),
+									value === "invites" && !!q.data?.invites.filter((i) => i.status === "pendente").length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "ml-auto rounded-full bg-[#A21F25] px-2 text-xs text-white",
+										children: q.data.invites.filter((i) => i.status === "pendente").length
+									})
+								]
+							}, String(value));
+						})
+					}),
+					isStaff && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						asChild: true,
+						variant: "outline",
+						className: "mt-6 hidden w-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white lg:flex",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
+							to: "/admin",
+							children: ["Administração ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "size-4" })]
+						})
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "min-w-0",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CaptainAcceptance, {}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+						className: "relative mb-6 overflow-hidden rounded-3xl border border-black/10 bg-[#ECEADB] p-6 sm:p-8",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-start justify-between gap-6",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex min-w-0 items-center gap-4 sm:gap-5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AccountAvatar, { className: "!size-16 shrink-0 border-white sm:!size-20" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[10px] font-bold uppercase tracking-[0.22em] text-primary",
+											children: "Sua base em Alfenas"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+											className: "mt-2 break-words text-2xl font-bold leading-tight sm:text-4xl",
+											children: [
+												"Bom te ver, ",
+												profile?.nick || user?.user_metadata?.["display_name"] || "atleta",
+												"."
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-2 text-sm text-black/60",
+											children: "A próxima partida é melhor com a sua turma."
+										})
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								onClick: () => setTab("profile"),
+								className: "inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-4 py-2.5 text-xs font-semibold hover:bg-white",
+								children: ["Meu perfil", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserRound, { size: 14 })]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap gap-2",
+								children: games.data?.length ? games.data.map((g) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold",
+									children: g.modalities?.name || "Minha modalidade"
+								}, g.modality_id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs text-black/60",
+									children: "Qual é o seu jogo? Complete suas modalidades."
 								})
-						}),
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								className: "inline-flex items-center gap-2 text-sm font-bold text-primary",
+								onClick: () => setTab("community"),
+								children: ["Encontrar minha turma", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 16 })]
+							})]
+						})]
+					}),
+					isStaff && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						asChild: true,
+						variant: "outline",
+						className: "mb-5 lg:hidden",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+							to: "/admin",
+							children: "Abrir administração"
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
+						value: "home",
+						className: "space-y-6",
+						children: q.isError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorNote, { error: q.error }) : q.isPending ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Loading, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommunityPreview, { onOpen: () => setTab("community") }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid gap-4 sm:grid-cols-3",
+								children: [
+									[
+										"Equipes",
+										q.data.teams.length,
+										"team",
+										Shield
+									],
+									[
+										"Convites pendentes",
+										q.data.invites.filter((i) => i.status === "pendente").length,
+										"invites",
+										Mail
+									],
+									[
+										"Modalidades",
+										games.isError ? "—" : games.isPending ? "…" : new Set(games.data?.map((g) => g.modality_id)).size,
+										"games",
+										Gamepad2
+									]
+								].map(([label, count, target, Icon]) => {
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										onClick: () => setTab(String(target)),
+										className: "rounded-2xl border border-black/10 bg-white p-5 text-left transition-colors hover:border-[#E08821] focus-visible:outline-2 focus-visible:outline-primary",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between text-muted-foreground",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sm",
+												children: String(label)
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "size-5 text-[#A21F25]" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-4 text-3xl font-bold",
+											children: String(count)
+										})]
+									}, String(target));
+								})
+							}),
+							!profile?.onboarded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E08821]/30 bg-[#E08821]/10 p-5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "font-bold",
+									children: "Vamos completar sua ficha?"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-1 text-sm",
+									children: "Conte quais jogos você joga e prepare seu perfil para a liga."
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+									onClick: () => setTab("profile"),
+									children: "Completar perfil"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid gap-5 xl:grid-cols-[1.1fr_0.9fr]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "rounded-3xl border border-black/10 bg-white p-6",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+											className: "text-xl font-bold",
+											children: "Minha equipe"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, { className: "size-5 text-[#E08821]" })]
+									}), q.data.teams.length ? q.data.teams.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-5 flex items-center gap-4 rounded-2xl bg-[#F5F4EE] p-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TeamLogo, {
+											name: m.teams?.name || "Equipe",
+											className: "size-20 shrink-0"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "font-bold",
+												children: m.teams?.name
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "mt-1 text-xs text-muted-foreground",
+												children: [memberTypeLabel[m.member_type], m.is_captain ? " · Capitão" : ""]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												onClick: () => setTab("team"),
+												className: "mt-2 text-sm font-bold text-primary",
+												children: "Ver equipe →"
+											})
+										] })]
+									}, m.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-5 rounded-2xl border border-dashed p-6",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-bold",
+												children: "Seu próximo time pode estar aqui."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "mt-2 text-sm text-muted-foreground",
+												children: "Conheça os jogadores e acompanhe as vagas das equipes."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												asChild: true,
+												variant: "outline",
+												className: "mt-5",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
+													to: "/equipes",
+													children: ["Explorar vagas ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "size-4" })]
+												})
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "rounded-3xl bg-black p-6 text-white",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[10px] uppercase tracking-[0.2em] text-[#E08821]",
+											children: "Alfenas joga junto"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+											className: "mt-4 text-2xl font-bold",
+											children: [
+												"Uma comunidade.",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+												"Muitas possibilidades."
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-4 text-sm leading-relaxed text-white/65",
+											children: "Encontre quem joga a sua modalidade e acompanhe o movimento da liga."
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+											onClick: () => setTab("community"),
+											className: "mt-6 bg-[#E08821] text-black hover:bg-[#E08821]/90",
+											children: ["Explorar comunidade ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "size-4" })]
+										})
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								className: "rounded-3xl border border-black/10 bg-white p-6",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-xl font-bold",
+									children: "Últimos avisos"
+								}), q.data.notices.length ? q.data.notices.slice(0, 3).map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+									className: "mt-4 border-t pt-4",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-muted-foreground",
+											children: formatDate(n.created_at)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "mt-1 font-bold",
+											children: n.title
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-2 line-clamp-3 text-sm text-muted-foreground",
+											children: n.body
+										})
+									]
+								}, n.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-4 text-sm text-muted-foreground",
+									children: "Tudo em dia. Os próximos avisos da liga aparecem aqui."
+								})]
+							})
+						] })
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabsContent, {
 						value: "community",
 						className: "rounded-3xl border border-black/10 bg-white p-5 sm:p-7",
@@ -1492,4 +1778,4 @@ var SplitComponent = (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(imp
 //#endregion
 export { SplitComponent as component };
 
-function laesPanelTab(uid){const [tab,setTab]=import_react.useState(()=>{if(typeof sessionStorage==='undefined')return 'home';const saved=sessionStorage.getItem('laes-panel-tab:'+uid);return ['home','community','team','invites','activity','profile','games','account'].includes(saved)?saved:'home'});return [tab,value=>{sessionStorage.setItem('laes-panel-tab:'+uid,value);setTab(value)}]}
+function laesPanelTab(uid){const [tab,setTab]=import_react.useState(()=>{if(typeof sessionStorage==='undefined')return 'home';const saved=sessionStorage.getItem('laes-panel-tab:'+uid);return ['home','community','team','invites','activity','profile','account'].includes(saved)?saved:'home'});return [tab,value=>{sessionStorage.setItem('laes-panel-tab:'+uid,value);setTab(value)}]}

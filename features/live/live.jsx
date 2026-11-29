@@ -15,43 +15,9 @@ function EmptyLive({feed,compact=false}){
  return <div className={`lv-empty ${compact?'lv-empty-compact':''}`} role="status"><div className="lv-empty-icon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="m10 8 5 3-5 3V8Zm-3 13h10m-5-4v4"/></svg></div><div><h3>{feed.status==='loading'?'Conectando a nossa comunidade…':unavailable?'Vamos atualizar as transmissões em instantes.':feed.registered_channels?'A próxima live pode começar a qualquer momento.':'A próxima live da LAES pode ser a sua.'}</h3><p>{feed.status==='loading'?'Consultando as transmissões da comunidade.':unavailable?'Não foi possível consultar quem está ao vivo agora. Tente novamente daqui a pouco.':feed.registered_channels?'Nenhum canal cadastrado está ao vivo agora. Quando a transmissão começar, ela aparece aqui automaticamente.':'Adicione seu canal Twitch no Cadastro de atleta, em Configurações. Suas transmissões poderão aparecer por aqui.'}</p></div>{unavailable?<button className="lv-button lv-secondary" onClick={feed.retry} disabled={feed.loading}>Tentar novamente</button>:feed.status!=='loading'&&<a className="lv-button" href="/painel">Cadastrar meu canal <LiveArrow/></a>}</div>;
 }
 export function LiveSection(){const feed=useLiveFeed();return <section className="lv-home"><div className="lv-container"><header className="lv-section-heading"><div><p className="lv-eyebrow"><span/>Da nossa comunidade para a sua tela</p><h2>LAES <em>AO VIVO</em></h2><p>Torça, acompanhe e fortaleça quem joga com a gente.</p></div><a className="lv-link" href="/ao-vivo">Ver todas as transmissões <LiveArrow/></a></header>{feed.streams.length?<div className="lv-grid">{feed.streams.slice(0,3).map(s=><StreamCard key={s.channel_login} stream={s}/>)}</div>:<EmptyLive feed={feed} compact/>}</div></section>}
-
-export function LivePage() {
- const feed = useLiveFeed();
- const [search, setSearch] = useState('');
- const [game, setGame] = useState('');
- const games = [...new Set(feed.streams.map(stream => stream.game_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
- const term = search.trim().toLocaleLowerCase('pt-BR');
- const streams = feed.streams.filter(stream => (!game || stream.game_name === game)
-  && (!term || [stream.nick, stream.channel_login, stream.title, stream.game_name].some(value => (value || '').toLocaleLowerCase('pt-BR').includes(term))));
- const time = feed.checked_at ? new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(feed.checked_at)) : null;
-
- return <div className="laes-broadcast">
-  <header className="laes-broadcast-head"><div className="laes-frame">
-   <h1>Ao vivo</h1><p>Assista aos jogadores da LAES diretamente na Twitch.</p>
-   {feed.status === 'ready' && <p className="laes-broadcast-count">{feed.streams.length} {feed.streams.length === 1 ? 'canal em transmissão' : 'canais em transmissão'}</p>}
-  </div></header>
-  <section className="laes-frame laes-broadcast-main" aria-labelledby="transmissoes">
-   <div className="laes-broadcast-toolbar">
-    <h2 id="transmissoes">Transmissões da comunidade</h2>
-    <div className="laes-broadcast-refresh">
-     <span role="status">{feed.loading ? 'Atualizando…' : time ? `Atualizado às ${time}` : 'Atualização automática'}</span>
-     <button type="button" onClick={feed.retry} disabled={feed.loading}>Atualizar</button>
-    </div>
-   </div>
-   {feed.streams.length > 0 && <div className="lv-filters">
-    <label><span>Encontrar transmissão</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Atleta, canal ou título" /></label>
-    <label><span>Jogo ou categoria</span><select value={game} onChange={event => setGame(event.target.value)}>
-     <option value="">Todas as categorias</option>{games.map(category => <option key={category}>{category}</option>)}
-    </select></label>
-   </div>}
-   {feed.streams.length ? streams.length
-    ? <div className="lv-grid">{streams.map(stream => <StreamCard key={stream.channel_login} stream={stream} />)}</div>
-    : <p className="laes-state" role="status">Nenhuma transmissão corresponde à busca. <button type="button" onClick={() => { setSearch(''); setGame(''); }}>Limpar filtros</button></p>
-    : <EmptyLive feed={feed} />}
-   <aside className="laes-broadcast-join"><div>
-    <h2>Transmite pela Twitch?</h2><p>No painel, abra Configurações e adicione seu canal à ficha de atleta. Quando você entrar ao vivo, sua transmissão poderá aparecer aqui.</p>
-   </div><a className="laes-action" href="/painel">Adicionar meu canal <LiveArrow /></a></aside>
-  </section>
- </div>;
+export function LivePage(){
+ const feed=useLiveFeed(),[search,setSearch]=useState(''),[game,setGame]=useState('');const games=[...new Set(feed.streams.map(s=>s.game_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const streams=feed.streams.filter(s=>(!game||s.game_name===game)&&(!search||[s.nick,s.channel_login,s.title,s.game_name].some(v=>(v||'').toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))));
+ const time=feed.checked_at?new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}).format(new Date(feed.checked_at)):null;
+ return <div className="lv-page"><section className="lv-hero"><div className="lv-container"><div><p className="lv-eyebrow"><span/>A Liga também está na Twitch</p><h1>Nosso jogo.<br/>Nossa gente.<br/><em>AO VIVO.</em></h1><p>Quem representa a comunidade também tem espaço na sua tela. Acompanhe os atletas da LAES e faça parte da torcida.</p><div className="lv-hero-actions"><a className="lv-button" href="/painel">Quero aparecer aqui <LiveArrow/></a><a className="lv-hero-secondary" href="#transmissoes">Explorar transmissões ↓</a></div></div><div className="lv-hero-art" aria-hidden="true"><div className="lv-orbit"/><svg width="144" height="144" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2 2 6v15h5v3l4-3h5l6-6V2H4Zm16 12-4 4h-6l-3 3v-3H4V4h16v10Zm-5-7h2v6h-2V7Zm-5 0h2v6h-2V7Z"/></svg><span>Alfenas joga junto.</span></div></div></section><section className="lv-container lv-directory" id="transmissoes"><div className="lv-directory-heading"><div><p className="lv-eyebrow">Aperte o play na comunidade</p><h2>Quem está ao vivo <span className="lv-count">{feed.streams.length}</span></h2></div><div className="lv-update" role="status"><span className={feed.loading?'lv-checking':''}/>{feed.loading?'Atualizando…':time?`Atualizado às ${time}`:'Atualização automática'}<button type="button" onClick={feed.retry} disabled={feed.loading} aria-label="Atualizar transmissões"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 2M4 16l2 2a7 7 0 0 0 12-1"/></svg></button></div></div>{feed.streams.length>0&&<div className="lv-filters"><label><span>Encontrar streamer</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nick, canal ou título da live"/></label><label><span>Jogo ou categoria</span><select value={game} onChange={e=>setGame(e.target.value)}><option value="">Todas as categorias</option>{games.map(g=><option key={g}>{g}</option>)}</select></label></div>}{feed.streams.length?streams.length?<div className="lv-grid">{streams.map(s=><StreamCard key={s.channel_login} stream={s}/>)}</div>:<div className="lv-no-results" role="status">Nenhuma transmissão corresponde à sua busca. <button onClick={()=>{setSearch('');setGame('')}}>Limpar filtros</button></div>:<EmptyLive feed={feed}/>}<aside className="lv-join"><div><p className="lv-eyebrow">Seu canal também é parte da Liga</p><h2>Vai dar play? A gente dá palco.</h2><p>No painel, abra Configurações e adicione seu canal da Twitch ao Cadastro de atleta. Quando você entrar ao vivo, sua transmissão poderá aparecer aqui automaticamente.</p></div><a className="lv-button lv-secondary" href="/painel">Adicionar meu canal <LiveArrow/></a></aside><p className="lv-footnote">As informações são atualizadas automaticamente. Você assiste às transmissões diretamente na Twitch.</p></section></div>;
 }
