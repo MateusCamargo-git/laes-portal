@@ -8,6 +8,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { supabase, useAuth, PageHero, Section, MediaImage } from "@laes/runtime";
 
 import { PeopleAccess, TournamentWorkspace, loadModalityAccess } from "../admin/workspace.jsx";
+import { BrawlPlayerStats } from "./brawl-player-stats.jsx";
 import { AthleteRegistration } from "./athlete-registration.jsx";
 
 const SLOT = { titular: "Titular", reserva: "Reserva" };
@@ -465,7 +466,7 @@ function AthleteTeamSection({section='teams'}) {
  </div></div>;
 }
 function AthleteProfile({onEdit}) {
- const auth=useAuth(),p=auth.profile||{},games=useLoader(async()=>{const r=await supabase.from('athlete_games').select('modality_id,roles,rank,game_nick,modalities(name)').eq('user_id',auth.user.id);if(r.error)throw r.error;return r.data},[auth.user.id]);
+ const auth=useAuth(),p=auth.profile||{},games=useLoader(async()=>{const r=await supabase.from('athlete_games').select('modality_id,roles,rank,game_nick,modalities(name,slug)').eq('user_id',auth.user.id);if(r.error)throw r.error;return r.data},[auth.user.id]);
  return (
   <div className="lt-portal ap-profile">
    <header className="ap-profile-header">
@@ -491,7 +492,12 @@ function AthleteProfile({onEdit}) {
         <h3>{game.modalities?.name || 'Modalidade'}</h3>
         {game.roles?.length > 0 && <p>{game.roles.join(' · ')}</p>}
         {game.rank && <p>Rank informado <Pill>{game.rank}</Pill></p>}
-        {game.game_nick && <p>Nick no jogo <strong>{game.game_nick}</strong></p>}
+        {game.game_nick && <p>{game.modalities?.slug === 'brawl-stars' && game.game_nick.startsWith('#') ? 'Player Tag' : 'Nick no jogo'} <strong>{game.game_nick}</strong></p>}
+        {game.modalities?.slug === 'brawl-stars' && (
+         /^#[0289PYLQGRJCUV]{3,15}$/i.test(game.game_nick?.trim() || '')
+          ? <BrawlPlayerStats key={game.game_nick} tag={game.game_nick.trim()}/>
+          : <p>Adicione a Player Tag do Brawl Stars em Configurações para consultar os troféus.</p>
+        )}
        </li>
       ))}
      </ul>

@@ -1,3 +1,4 @@
+import {handleBrawlApi} from "./laes-brawl.mjs";
 import {handleLiveApi} from "./laes-live.mjs";
 import supabase from "./laes-supabase.mjs";
 export async function secureFetch(handler, request) {
@@ -6,7 +7,7 @@ export async function secureFetch(handler, request) {
   const url = new URL(request.url);
   const original = /^\/vagas\/?$/.test(url.pathname)
     ? new Response(null, { status: 308, headers: { Location: "/equipes" + url.search } })
-    : await handleLiveApi(request) || await handler(request);
+    : await handleLiveApi(request) || await handleBrawlApi(request) || await handler(request);
   const headers = new Headers(original.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");

@@ -23,3 +23,9 @@ Antes do merge, confira no hPanel se a versão saudável atual está identificad
 Rollback de aplicação mantém os dados do Supabase. Alterações de esquema exigem um plano próprio de compatibilidade e recuperação. Preserve o histórico Git, sem reescrever `main`.
 
 [Documentação de rollback da Hostinger](https://www.hostinger.com/support/how-to-redeploy-a-node-js-application/)
+
+## LAES Stats e Brawl Stars
+
+Gere uma chave em https://developer.brawlstars.com/ autorizando o IPv4 público de saída da aplicação. Defina `BRAWL_STARS_API_TOKEN` nas variáveis de ambiente da aplicação Node.js na Hostinger. Guarde o token apenas no servidor.
+
+No painel, em Configurações, selecione Brawl Stars e salve a Player Tag (começando com #) no campo **Player Tag ou nick**. Em Meu perfil, abra LAES Stats e selecione **Consultar dados do Brawl Stars**. Valide com uma tag válida. O endpoint usa o token do servidor e limita consultas ao provedor.
