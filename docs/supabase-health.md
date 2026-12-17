@@ -31,3 +31,9 @@ Isso valida o funcionamento atual da rotina, não demonstra que o projeto ficar�
 
 - https://supabase.com/docs/guides/platform/free-project-pausing
 - https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+
+## Manutenção — 11/12/2026
+
+Projeto via Supabase: ACTIVE_HEALTHY. Workflow: active; nenhuma reativação necessária. As três execuções agendadas mais recentes (11, 10 e 09/12/2026) concluíram com success. Última execução: https://github.com/MateusCamargo-git/laes-portal/actions/runs/48705653028 (11/12 às 03:25:17 UTC).
+
+Consulta pública independente: HTTP 200 e um registro em modalities?select=id&limit=1. Banco, usuários, RLS, credenciais e site preservados. Somente este histórico foi atualizado. A disponibilidade observada não garante funcionamento permanente.
